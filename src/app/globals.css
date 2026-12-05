@@ -49,10 +49,14 @@
 }
 
 /* Woven & Weft Utilities */
-body[data-immersive='true'] #navbar {
-  visibility: hidden;
-  pointer-events: none;
-  transition: none;
+/* 沉浸模式只在手機隱藏導覽列：手機的底部面板幾乎佔滿整個畫面，導覽列只會卡在面板上緣；
+   桌面彈窗置中、四周留白，導覽列留著被遮罩壓暗即可，使用者仍看得到自己在哪個頁面 */
+@media (max-width: 767px) {
+  body[data-immersive='true'] #navbar {
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+  }
 }
 
 @layer components {

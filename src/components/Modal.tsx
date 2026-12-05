@@ -1,25 +1,13 @@
 'use client';
 
-import { useEffect, useId, useRef, type FormEventHandler, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEventHandler, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { m, useIsPresent, type Variants } from 'motion/react';
-import { DURATION, EASE_IN, EASE_OUT } from '@/lib/motion';
+import { m, useIsPresent, useReducedMotionConfig } from 'motion/react';
+import { modalBackdrop, modalFadePanel, modalFloatPanel, modalSheetPanel } from '@/lib/motion';
 import { useImmersiveMode } from '@/hooks/useImmersiveMode';
 import { useModalViewport } from '@/hooks/useModalViewport';
 import SaveButton from '@/components/SaveButton';
-
-// 背景只淡入淡出；面板由下往上浮出（手機像底部面板，桌面則是輕微上浮），離場更短以免讓人等待
-const backdropVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: DURATION.base, ease: EASE_OUT } },
-  exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_IN } },
-};
-const panelVariants: Variants = {
-  hidden: { opacity: 0, y: 24, scale: 0.98 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: DURATION.slow, ease: EASE_OUT } },
-  exit: { opacity: 0, y: 12, scale: 0.98, transition: { duration: DURATION.fast, ease: EASE_IN } },
-};
 
 type ModalSize = NonNullable<ModalProps['size']>;
 const VIEWPORT_CLASS: Partial<Record<ModalSize, string>> = {
@@ -44,6 +32,15 @@ interface ModalProps {
 export default function Modal({ isOpen = true, title, onClose, children, footer, headerActions,
   size = 'regular', isBusy = false, closeOnBackdrop = false, onSubmit }: ModalProps) {
   const titleId = useId();
+  // 動效選擇：手機的 sheet 從底部整片滑上，其餘尺寸置中浮起；開啟當下決定一次，避免轉向時換掉動畫設定
+  const shouldReduceMotion = useReducedMotionConfig();
+  const [isSheetLayout] = useState(() => size === 'sheet'
+    && typeof window !== 'undefined'
+    && !window.matchMedia('(min-width: 768px)').matches);
+  const panelVariants = shouldReduceMotion
+    ? modalFadePanel
+    : isSheetLayout ? modalSheetPanel : modalFloatPanel;
+
   const viewportRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   // 離場動畫播放期間視為已關閉：忽略鍵盤與點擊，避免使用者對正在消失的彈窗重複操作
@@ -93,7 +90,7 @@ export default function Modal({ isOpen = true, title, onClose, children, footer,
   return createPortal(
     <div ref={viewportRef} className={`modal-viewport ${VIEWPORT_CLASS[size] ?? ''}`}
       style={{ pointerEvents: isPresent ? undefined : 'none' }}>
-      <m.div className="modal-backdrop" variants={backdropVariants} initial="hidden" animate="visible" exit="exit"
+      <m.div className="modal-backdrop" variants={modalBackdrop} initial="hidden" animate="visible" exit="exit"
         onClick={closeOnBackdrop ? close : undefined} aria-hidden="true" />
       <m.div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
         aria-busy={isBusy} className={`modal-panel modal-${size}`}

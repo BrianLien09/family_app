@@ -89,3 +89,48 @@ export function slideX(distance: number): Variants {
     leave: (direction: number) => ({ opacity: 0, x: direction * -distance, transition: TRANSITION_EXIT }),
   };
 }
+
+/**
+ * 彈窗進出場。
+ * 為什麼另外一組 token：
+ * - EASE_OUT（expo）前 25% 時間就走完九成，套在整個面板上看起來像「啪一下」直接出現，
+ *   改用前段較緩的 iOS 面板曲線，再把時間拉長，桌面才看得到滑入的過程。
+ * - 位移一律寫成完整的 `transform` 字串，不用 y／scale：motion 只有 transform 整串
+ *   才會交給 WAAPI 在合成器執行；拆開的 y／scale 每一幀都跑在主執行緒，
+ *   手機開彈窗時 React 正在掛載表單，主執行緒一忙動畫就掉幀。
+ */
+export const EASE_SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
+export const MODAL_DURATION = {
+  enter: 0.5,
+  exit: 0.28,
+} as const;
+
+const MODAL_ENTER: Transition = { duration: MODAL_DURATION.enter, ease: EASE_SHEET };
+const MODAL_EXIT: Transition = { duration: MODAL_DURATION.exit, ease: EASE_IN };
+
+export const modalBackdrop: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: MODAL_ENTER },
+  exit: { opacity: 0, transition: MODAL_EXIT },
+};
+
+/** 手機底部面板：整片從螢幕底部滑上來，不淡入，邊緣才會俐落 */
+export const modalSheetPanel: Variants = {
+  hidden: { transform: 'translateY(100%)' },
+  visible: { transform: 'translateY(0%)', transition: MODAL_ENTER },
+  exit: { transform: 'translateY(100%)', transition: MODAL_EXIT },
+};
+
+/** 置中彈窗：淡入加輕微上浮與放大，桌面看得出「浮起來」的層次 */
+export const modalFloatPanel: Variants = {
+  hidden: { opacity: 0, transform: 'translateY(32px) scale(0.95)' },
+  visible: { opacity: 1, transform: 'translateY(0px) scale(1)', transition: MODAL_ENTER },
+  exit: { opacity: 0, transform: 'translateY(12px) scale(0.98)', transition: MODAL_EXIT },
+};
+
+/** 使用者開啟「減少動態效果」：transform 字串不在 MotionConfig 的自動停用範圍，只好自己退回純淡入 */
+export const modalFadePanel: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: MODAL_ENTER },
+  exit: { opacity: 0, transition: MODAL_EXIT },
+};

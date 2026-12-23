@@ -11,6 +11,8 @@ export default function ToasterContext() {
   return (
     <Toaster
       position="bottom-right"
+      // 手機要避開底部分頁列，否則提示與「復原」按鈕會被蓋住
+      containerStyle={{ bottom: 'var(--floating-bottom)' }}
       toastOptions={{
         duration: 3500,
         style: {

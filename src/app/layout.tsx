@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import MobileTabBar from "@/components/MobileTabBar";
 import ToasterContext from '@/components/ToasterContext';
 import PWAUpdateProvider from '@/components/PWAUpdateProvider';
 import MotionProvider from '@/components/MotionProvider';
@@ -38,6 +39,7 @@ export default function RootLayout({
             {children}
           </main>
           <Navbar />
+          <MobileTabBar />
           <ToasterContext />
           <PWAUpdateProvider />
         </MotionProvider>

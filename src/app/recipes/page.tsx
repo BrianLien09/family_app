@@ -267,7 +267,7 @@ export default function RecipesPage() {
           aria-label="新增食譜"
           whileHover={HOVER_GROW}
           whileTap={TAP_SCALE}
-          className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#b87e6b] text-[#f0ece1] shadow-[0_8px_20px_rgba(184,126,107,0.35)] transition-colors duration-fast hover:bg-[#a66a58]"
+          className="fixed bottom-[var(--floating-bottom)] right-6 md:bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#b87e6b] text-[#f0ece1] shadow-[0_8px_20px_rgba(184,126,107,0.35)] transition-colors duration-fast hover:bg-[#a66a58]"
         >
           <Plus size={28} strokeWidth={3} aria-hidden="true" />
         </m.button>

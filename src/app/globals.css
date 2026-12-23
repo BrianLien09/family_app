@@ -5,6 +5,14 @@
 :root {
   --background: #e6e2d8; /* Warm Grey-Beige Background */
   --foreground: #3d3a36; /* Dark Charcoal Text */
+  /* 浮動元件（提示訊息、新增按鈕）的底部距離：手機要讓出分頁列 4rem 的高度與上下間距 */
+  --floating-bottom: calc(4.75rem + max(.75rem, env(safe-area-inset-bottom)));
+}
+
+@media (min-width: 768px) {
+  :root {
+    --floating-bottom: 1rem;
+  }
 }
 
 @layer base {
@@ -52,7 +60,8 @@
 /* 沉浸模式只在手機隱藏導覽列：手機的底部面板幾乎佔滿整個畫面，導覽列只會卡在面板上緣；
    桌面彈窗置中、四周留白，導覽列留著被遮罩壓暗即可，使用者仍看得到自己在哪個頁面 */
 @media (max-width: 767px) {
-  body[data-immersive='true'] #navbar {
+  body[data-immersive='true'] #navbar,
+  body[data-immersive='true'] #mobile-tab-bar {
     visibility: hidden;
     pointer-events: none;
     transition: none;
@@ -65,7 +74,27 @@
     @apply bg-[#f0ece1] border-2 border-dashed border-[#dcd0c2] rounded-2xl p-6 shadow-[0_4px_12px_rgba(61,58,54,0.04)] text-[#3d3a36];
   }
 
+  /* 手機分頁列的液態玻璃：面積固定且很小，才使用 backdrop-filter；長清單的卡片不要套用 */
+  .liquid-glass {
+    background-color: rgba(240, 236, 225, .26);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, .65);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, .8),
+      inset 0 -1px 2px rgba(139, 121, 101, .18),
+      0 8px 24px rgba(61, 58, 54, .16);
+  }
 
+  .liquid-glow {
+    background-image: radial-gradient(closest-side, rgba(255, 255, 255, .6), transparent);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-glass {
+      background-color: #f0ece1;
+    }
+  }
 }
 
 /* 按鈕按壓回饋：motion 管理進出場，簡單的 hover／active 回饋保留在 CSS，避免多餘的 JS */

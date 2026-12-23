@@ -42,7 +42,7 @@ export default function UpdatePrompt({
         if (leaving === 'update') onUpdate();
         if (leaving === 'dismiss') onDismiss();
       }}
-      className="fixed bottom-20 left-4 right-4 z-50 md:left-auto md:right-6 md:max-w-md"
+      className="fixed bottom-[calc(var(--floating-bottom)+4.5rem)] left-4 right-4 z-50 md:bottom-20 md:left-auto md:right-6 md:max-w-md"
       role="status"
       aria-live="polite"
     >

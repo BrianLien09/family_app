@@ -6,7 +6,7 @@
   "scope": "/family_app/",
   "display": "standalone",
   "background_color": "#e6e2d8",
-  "theme_color": "#b87e6b",
+  "theme_color": "#e6e2d8",
   "orientation": "portrait-primary",
   "icons": [
     {

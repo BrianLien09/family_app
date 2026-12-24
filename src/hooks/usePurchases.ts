@@ -1,9 +1,9 @@
 'use client';
 
-import { collection, doc, serverTimestamp, writeBatch, deleteDoc } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { useSharedCollection } from '@/hooks/useSharedCollection';
-import { auth, db } from '@/lib/firebase';
+import { loadFirestore } from '@/lib/firestore';
+import { ensureSignedIn } from '@/lib/session';
 import { deserializePurchase, isPurchaseInput, PHONE_MEMORY, PHONE_STORAGE, PURCHASE_CATEGORIES, PURCHASE_PLATFORMS, PurchaseInput } from '@/lib/purchases';
 
 const purchaseOptions = {
@@ -27,9 +27,10 @@ export function usePurchases() {
   };
 
   const savePurchase = async (data: PurchaseInput, id?: string): Promise<boolean> => {
-    if (!auth.currentUser) { toast.error('請先登入才能儲存購買紀錄'); return false; }
+    if (!(await ensureSignedIn())) { toast.error('請先登入才能儲存購買紀錄'); return false; }
     if (!isPurchaseInput(data)) { toast.error('請確認必填欄位，並填入至少一種幣別的有效金額'); return false; }
     try {
+      const { db, collection, doc, serverTimestamp, writeBatch } = await loadFirestore();
       const batch = writeBatch(db);
       const reference = id ? doc(db, 'purchases', id) : doc(collection(db, 'purchases'));
       const payload = { ...data, memory: data.category === '手機' ? data.memory : null, storage: data.category === '手機' ? data.storage : null, updatedAt: serverTimestamp() };
@@ -49,8 +50,9 @@ export function usePurchases() {
     }
   };
   const deletePurchase = async (id: string): Promise<boolean> => {
-    if (!auth.currentUser) { toast.error('請先登入才能刪除紀錄'); return false; }
+    if (!(await ensureSignedIn())) { toast.error('請先登入才能刪除紀錄'); return false; }
     try {
+      const { db, deleteDoc, doc } = await loadFirestore();
       await deleteDoc(doc(db, 'purchases', id));
       toast.success('購買紀錄已刪除');
       return true;

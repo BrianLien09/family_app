@@ -1,13 +1,7 @@
 import { useSharedCollection } from '@/hooks/useSharedCollection';
 // src/hooks/useRecipes.ts
-import { 
-  collection, 
-  addDoc, 
-  deleteDoc, 
-  doc, 
-  updateDoc 
-} from 'firebase/firestore';
-import { db, auth } from '@/lib/firebase';
+import { loadFirestore } from '@/lib/firestore';
+import { ensureSignedIn } from '@/lib/session';
 import { omitId } from '@/lib/object';
 import { Recipe } from '@/types'; 
 import toast from 'react-hot-toast'; 
@@ -24,12 +18,13 @@ export function useRecipes() {
   const { data: recipes, setData: setRecipes, isLoaded, isRefreshing, refresh, updateCache, restoreData } = useSharedCollection<Recipe>(collectionOptions);
 
   const addRecipe = async (newItem: Recipe) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
       toast.error("請先登入才能新增食譜喔！👨‍🍳");
       return false;
     }
     
     try {
+      const { db, addDoc, collection } = await loadFirestore();
       const dataToSave = omitId(newItem);
       const docRef = await addDoc(collection(db, "recipes"), {
         ...dataToSave,
@@ -56,7 +51,7 @@ export function useRecipes() {
 
   // 5. 刪除食譜 (含復原功能)
   const deleteRecipe = async (id: string) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
        toast.error("請先登入才能操作喔 🚫");
        return;
     }
@@ -75,6 +70,7 @@ export function useRecipes() {
     
     try {
       // 實際刪除 Firebase 資料
+      const { db, deleteDoc, doc } = await loadFirestore();
       await deleteDoc(doc(db, "recipes", id));
       
       // 顯示成功訊息與復原按鈕
@@ -86,6 +82,7 @@ export function useRecipes() {
               toast.dismiss(t.id);
               // 復原：重新新增回 Firebase
               try {
+                const { db, addDoc, collection } = await loadFirestore();
                 const dataToRestore = omitId(itemToDelete);
                 const docRef = await addDoc(collection(db, "recipes"), {
                   ...dataToRestore,
@@ -126,12 +123,13 @@ export function useRecipes() {
 
   // 6. 更新食譜
   const updateRecipe = async (id: string, updatedFields: Partial<Recipe>) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
        toast.error("請先登入才能修改食譜 🚫");
        return false;
     }
 
     try {
+      const { db, doc, updateDoc } = await loadFirestore();
       const recipeRef = doc(db, "recipes", id);
       await updateDoc(recipeRef, updatedFields);
       
@@ -155,7 +153,7 @@ export function useRecipes() {
 
   // 7. 批次刪除食譜
   const deleteRecipes = async (ids: string[]) => {
-    if (!auth.currentUser) return;
+    if (!(await ensureSignedIn())) return;
     if (ids.length === 0) return;
 
     // 找到要刪除的項目
@@ -172,6 +170,7 @@ export function useRecipes() {
 
     try {
       // 批次刪除 Firebase 資料
+      const { db, deleteDoc, doc } = await loadFirestore();
       await Promise.all(ids.map(id => deleteDoc(doc(db, "recipes", id))));
 
       // 顯示成功訊息

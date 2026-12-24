@@ -1,14 +1,7 @@
 import { useSharedCollection } from '@/hooks/useSharedCollection';
 // src/hooks/useDates.ts
-import {
-  collection,
-  addDoc,
-  deleteDoc,
-  updateDoc,
-  doc,
-  writeBatch,
-} from 'firebase/firestore';
-import { db, auth } from '@/lib/firebase';
+import { loadFirestore } from '@/lib/firestore';
+import { ensureSignedIn } from '@/lib/session';
 import { omitId } from '@/lib/object';
 import { DateItem } from '@/types';
 import toast from 'react-hot-toast';
@@ -25,11 +18,12 @@ export function useDates() {
   const { data: dates, setData: setDates, isLoaded, isRefreshing, refresh, updateCache, restoreData } = useSharedCollection<DateItem>(collectionOptions);
 
   const addDate = async (newItem: DateItem) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
       toast.error("請先登入");
       return false;
     }
     try {
+      const { db, addDoc, collection } = await loadFirestore();
       const dataToSave = omitId(newItem);
       const docRef = await addDoc(collection(db, "schedules"), {
         ...dataToSave,
@@ -57,7 +51,7 @@ export function useDates() {
   };
 
   const deleteDate = async (id: string) => {
-    if (!auth.currentUser) return;
+    if (!(await ensureSignedIn())) return;
 
     // 找到要刪除的項目，準備給 undo 用
     const itemToDelete = dates.find(item => item.id === id);
@@ -73,6 +67,7 @@ export function useDates() {
 
     try {
       // 實際刪除 Firebase 資料
+      const { db, deleteDoc, doc } = await loadFirestore();
       await deleteDoc(doc(db, "schedules", id));
 
       // 顯示成功訊息與復原按鈕
@@ -84,6 +79,7 @@ export function useDates() {
               toast.dismiss(t.id);
               // 復原：重新新增回 Firebase
               try {
+                const { db, addDoc, collection } = await loadFirestore();
                 const dataToRestore = omitId(itemToDelete);
                 const docRef = await addDoc(collection(db, "schedules"), {
                   ...dataToRestore,
@@ -125,8 +121,9 @@ export function useDates() {
   };
 
   const updateDate = async (id: string, updatedData: Partial<DateItem>) => {
-    if (!auth.currentUser) return false;
+    if (!(await ensureSignedIn())) return false;
     try {
+      const { db, doc, updateDoc } = await loadFirestore();
       const dateRef = doc(db, "schedules", id);
       await updateDoc(dateRef, { ...updatedData });
 
@@ -150,7 +147,7 @@ export function useDates() {
 
   // 批次刪除
   const deleteDates = async (ids: string[]) => {
-    if (!auth.currentUser) return;
+    if (!(await ensureSignedIn())) return;
     if (ids.length === 0) return;
 
     // 找到要刪除的項目
@@ -167,6 +164,7 @@ export function useDates() {
 
     try {
       // 批次刪除 Firebase 資料
+      const { db, deleteDoc, doc } = await loadFirestore();
       await Promise.all(ids.map(id => deleteDoc(doc(db, "schedules", id))));
 
       // 顯示成功訊息
@@ -182,7 +180,7 @@ export function useDates() {
 
   // 複製行程到其他日期
   const duplicateDate = async (sourceId: string, targetDateString: string) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
       toast.error("請先登入");
       return;
     }
@@ -194,6 +192,7 @@ export function useDates() {
     }
 
     try {
+      const { db, addDoc, collection } = await loadFirestore();
       const dataToCopy = omitId(sourceEvent);
       const docRef = await addDoc(collection(db, "schedules"), {
         ...dataToCopy,
@@ -220,7 +219,7 @@ export function useDates() {
 
   // 批次新增行程到多個日期
   const addDateToMultipleDates = async (dateStrings: string[], eventData: Omit<DateItem, 'id'>) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
       toast.error("請先登入");
       return false;
     }
@@ -231,6 +230,7 @@ export function useDates() {
     }
 
     try {
+      const { db, collection, doc, writeBatch } = await loadFirestore();
       const batch = writeBatch(db);
       const uniqueDates = [...new Set(dateStrings)];
       const docRefs = uniqueDates.map(dateString => {

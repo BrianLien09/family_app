@@ -18,7 +18,8 @@ function createHarness() {
   const authListeners = [];
   const listeners = [];
   const messages = [];
-  const auth = { currentUser: null };
+  const auth = { currentUser: null, authStateReady: async () => {} };
+  let renders = 0;
   let cursor = 0;
   let settings = {};
   let writeError = false;
@@ -26,7 +27,11 @@ function createHarness() {
     useState(initial) {
       const index = cursor++;
       if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
-      return [states[index], value => { states[index] = typeof value === 'function' ? value(states[index]) : value; }];
+      return [states[index], value => { 
+        const next = typeof value === 'function' ? value(states[index]) : value;
+        if (next !== states[index]) renders++;
+        states[index] = next;
+      }];
     },
     useRef(value) {
       const index = cursor++;
@@ -74,13 +79,17 @@ function createHarness() {
       module: compiled, exports: compiled.exports,
       require(name) {
         if (name === 'react') return react;
-        if (name === 'firebase/firestore') return firestore;
+        // 正式環境為動態載入；測試直接同步提供，才能精準控制回應順序
+        if (name === '@/lib/firestore') {
+          const api = { ...firestore, db: {} };
+          return { loadFirestore: async () => api, withFirestore: run => run(api) };
+        }
         if (name === 'firebase/auth') return { onAuthStateChanged(_auth, callback) {
           const listener = { callback, stopped: false }; authListeners.push(listener);
           return () => { listener.stopped = true; };
         } };
         if (name === 'react-hot-toast') return { default: { error: text => messages.push(text), success: text => messages.push(text) } };
-        if (name === '@/lib/firebase') return { auth, db: {} };
+        if (name === '@/lib/firebase') return { auth };
         if (name.startsWith('@/')) {
           const target = 'src/' + name.slice(2);
           return load(fs.existsSync(path.resolve(testDirectory, '..', target + '.ts')) ? target + '.ts' : target + '/index.ts');
@@ -99,6 +108,7 @@ function createHarness() {
     login(uid) { auth.currentUser = uid ? { uid } : null; authListeners.filter(item => !item.stopped).forEach(item => item.callback(auth.currentUser)); },
     rejectWrites() { writeError = true; },
     settings() { return settings; },
+    updates() { return renders; },
   };
 }
 
@@ -151,6 +161,77 @@ test('即時更新套用新增、修改、刪除並更新帳號快取', () => {
   listener.next(snapshot([]));
   assert.equal(render().data.length, 0);
   assert.equal(h.storage.get('cache_family'), '[]');
+});
+
+const rememberUser = (h, uid) => h.storage.set('family_session_profile_v1', JSON.stringify({ uid }));
+
+test('Auth 確認前先顯示上次登入帳號的快取，確認後不清空', () => {
+  const h = createHarness();
+  rememberUser(h, 'family');
+  h.storage.set('cache_family', JSON.stringify([{ id: 'cached' }]));
+  const { useSharedCollection } = h.load('src/hooks/useSharedCollection.ts');
+  const render = () => h.render(() => useSharedCollection(options));
+  assert.equal(render().isLoaded, false);
+  h.mount();
+  assert.equal(render().isLoaded, true);
+  assert.equal(render().data[0].id, 'cached');
+  assert.equal(h.listeners.length, 0);
+  const early = render(); const before = early.data;
+  h.login('family');
+  assert.equal(render().data, before);
+  // 確認前就渲染出的操作函式仍屬於同一帳號，必須有效
+  early.setData([{ id: 'edited' }]);
+  assert.equal(render().data[0].id, 'edited');
+});
+
+test('Auth 確認為登出或其他帳號時清除先顯示的快取', () => {
+  for (const uid of [null, 'other']) {
+    const h = createHarness();
+    rememberUser(h, 'family');
+    h.storage.set('cache_family', JSON.stringify([{ id: 'private' }]));
+    const { useSharedCollection } = h.load('src/hooks/useSharedCollection.ts');
+    const render = () => h.render(() => useSharedCollection(options));
+    render(); h.mount();
+    const early = render();
+    assert.equal(early.data[0].id, 'private');
+    h.login(uid);
+    assert.equal(render().data.length, 0);
+    assert.equal(render().isLoaded, uid === null);
+    early.setData([{ id: 'private' }]);
+    early.updateCache([{ id: 'late' }]);
+    assert.equal(render().data.length, 0);
+    assert.equal(h.storage.has('cache_other'), false);
+  }
+});
+
+test('雲端內容與快取相同時不觸發重繪', () => {
+  const h = createHarness();
+  rememberUser(h, 'family');
+  h.storage.set('cache_family', JSON.stringify([{ id: 'same', title: '行程' }]));
+  const { useSharedCollection } = h.load('src/hooks/useSharedCollection.ts');
+  const render = () => h.render(() => useSharedCollection(options));
+  render(); h.mount(); h.login('family');
+  const before = h.updates();
+  h.listeners[0].next(snapshot([{ id: 'same', title: '行程' }]));
+  assert.equal(h.updates(), before);
+  h.listeners[0].next(snapshot([{ id: 'same', title: '已改' }]));
+  assert.equal(render().data[0].title, '已改');
+});
+
+test('Auth 確認前的寫入會等待身分，不誤判為未登入', async () => {
+  const h = createHarness();
+  rememberUser(h, 'a');
+  h.auth.authStateReady = async () => { h.auth.currentUser = { uid: 'a' }; };
+  const { useCategories } = h.load('src/hooks/useCategories.tsx');
+  assert.equal(await h.render(useCategories).addCategory('家族聚會'), true);
+  assert.ok(h.settings().customCategories.includes('家族聚會'));
+});
+
+test('沒有登入紀錄時直接拒絕寫入，不等待 Auth', async () => {
+  const h = createHarness();
+  h.auth.authStateReady = () => { throw new Error('不應等待'); };
+  const { useCategories } = h.load('src/hooks/useCategories.tsx');
+  assert.equal(await h.render(useCategories).addCategory('新分類'), false);
 });
 
 test('不完整記憶體快照及待確認寫入不覆蓋完整快取', () => {

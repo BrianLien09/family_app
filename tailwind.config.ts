@@ -21,6 +21,15 @@ const config: Config = {
         base: "250ms",
         slow: "400ms",
       },
+      // 對應 motion.ts 的 fadeUp。頁面進場用 CSS 播放，靜態 HTML 一到就能動，不必等 JS
+      keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+        },
+      },
+      animation: {
+        "fade-up": "fade-up 250ms cubic-bezier(0.16, 1, 0.3, 1) backwards",
+      },
     },
   },
   plugins: [],

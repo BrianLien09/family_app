@@ -32,6 +32,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-TW">
+      {/* 登入確認與資料同步一定會連這兩個網域，先建立連線可省下一次來回 */}
+      <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossOrigin="anonymous" />
+      <link rel="preconnect" href="https://firestore.googleapis.com" crossOrigin="anonymous" />
 
       <body className={`${outfit.className} pb-24 antialiased selection:bg-orange-200 selection:text-orange-900`}>
         <MotionProvider>

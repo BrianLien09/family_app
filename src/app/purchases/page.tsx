@@ -19,7 +19,7 @@ import LoadingGate from '@/components/ui/LoadingGate';
 import { usePurchases } from '@/hooks/usePurchases';
 import { PurchaseItem } from '@/lib/purchases';
 import { FamilyMember } from '@/types';
-import { auth } from '@/lib/firebase';
+import { hasSession } from '@/lib/session';
 import Collapsible from '@/components/ui/Collapsible';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import { collapse, popIn } from '@/lib/motion';
@@ -62,7 +62,7 @@ export default function PurchasesPage() {
 
         <div className="space-y-5">
           <section aria-label="篩選使用對象"><MemberFilter selectedMember={member} onChange={setMember} /></section>
-          <Collapsible>{!auth.currentUser && <p className="rounded-xl bg-[#dcd0c2]/30 px-4 py-3 text-sm text-[#5f6368]">登入後即可查看與儲存全家共用的購買紀錄。</p>}</Collapsible>
+          <Collapsible>{!hasSession() && <p className="rounded-xl bg-[#dcd0c2]/30 px-4 py-3 text-sm text-[#5f6368]">登入後即可查看與儲存全家共用的購買紀錄。</p>}</Collapsible>
           <Collapsible>{hasSyncError && <p role="alert" className="rounded-xl border border-[#b87e6b] bg-[#f0ece1] p-4 text-sm">購買紀錄同步失敗。請確認網路與存取權限後，按重新整理；目前顯示已載入的資料。</p>}</Collapsible>
           {showData && <PurchaseSummary items={filtered} categoryNames={categories} />}
 

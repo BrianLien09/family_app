@@ -3,18 +3,23 @@
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { auth, googleProvider } from '@/lib/firebase';
-import { signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
+import { browserPopupRedirectResolver, signInWithPopup, signOut } from 'firebase/auth';
+import { clearSessionProfile, writeSessionProfile, type SessionProfile } from '@/lib/sessionProfile';
+import { watchSession } from '@/lib/session';
 import toast from 'react-hot-toast';
 import FadeSwap from '@/components/ui/FadeSwap';
 
 export default function Login() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SessionProfile | null>(null);
   // 頭像載入失敗時退回顯示名字首字，避免整個頭像區塊空白
   const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {
-    // 監聽登入狀態改變
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    // Auth 確認前先用上次的登入資訊，避免內容已顯示、右上角卻還寫著「登入」
+    // 確認後記下帳號，供下次開啟時提早讀取快取
+    const unsubscribe = watchSession(setUser, (currentUser) => {
+      if (currentUser) writeSessionProfile(currentUser);
+      else clearSessionProfile();
       setUser(currentUser);
       setPhotoFailed(false);
     });
@@ -23,7 +28,7 @@ export default function Login() {
 
   const handleLogin = async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
     } catch (e) {
       console.error(e);
       toast.error('登入失敗，請再試一次');

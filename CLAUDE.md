@@ -29,6 +29,8 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 - `src/app/` 是路由頁面；`layout.tsx` 掛載 `MotionProvider`、Navbar、Toast 與 PWA 更新提示。頁面組合 `src/components/` 的功能 UI，透過 `src/hooks/` 存取資料，Firebase 初始化與轉換工具在 `src/lib/`，共用型別集中於 `src/types/index.ts`。路徑別名用 `@/`。
 - 修改資料行為時，先追蹤頁面使用的 Hook 到 Firestore 實作，避免只改 UI 而漏掉同步或快取邏輯。
 - `useSharedCollection` 是資料 Hook 的即時同步與快取層：登入後監聽頂層家庭共用 Firestore 集合，以 UID 區分 LocalStorage 快取；帳號切換會清除記憶體資料並隔離舊監聽結果。各功能 Hook 負責集合操作與領域邏輯；行程、食譜、帳本刪除包含樂觀更新與復原 toast。
+- 快取優先顯示：`src/lib/sessionProfile.ts` 記住上次登入的帳號，`watchSession` 在 Auth 確認前先回報它，讓 Hook 立即顯示該帳號快取；確認為登出或其他帳號時清空。畫面判斷登入用 `hasSession()`，寫入前用 `await ensureSignedIn()`，不要直接檢查 `auth.currentUser`，否則確認期間會誤判成未登入。
+- Firestore SDK 一律經 `src/lib/firestore.ts` 的 `loadFirestore`／`withFirestore` 動態載入，新用到的函式加進 `firestoreApi.ts`；其他檔案只能 `import type`，否則整包 SDK 會回到初始載入。`recharts`（`ExpenseCharts.tsx`）、`html2canvas`、`jspdf` 同樣只能動態載入。
 - Firebase Auth 的用戶端檢查不是資料安全邊界，實際存取權由 Firestore Rules 控制；Rules 未納入此 repository，新增或變更集合時需確認已部署的 Rules 允許家庭帳號存取。
 - `next.config.ts` 使用 `output: "export"` 與 `basePath: "/family_app"`，沒有 Next.js server runtime。`NEXT_PUBLIC_FIREBASE_*` 設定放在本機 `.env.local` 或 GitHub Actions；完整變數清單見 `README.md`。
 - PWA 由 `@ducanh2912/next-pwa` 建置，開發模式停用；驗證 Service Worker 請執行 production build。`public/sw.js` 與 `public/workbox-*.js` 為產生檔，不要手動修改。
@@ -64,7 +66,7 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 - 常見狀態變化先用共用動效元件：條件欄位或面板 `Collapsible`（`<Collapsible>{cond && …}</Collapsible>`）、同位置內容替換（空狀態↔清單、按鈕文字）`FadeSwap`、金額與計數 `AnimatedNumber`（`format` 需為模組層級函式）、等寬分段切換 `SegmentedToggle`。
 - 使用 `m.*`（LazyMotion strict）；`MotionProvider` 以 `reducedMotion="user"` 處理減少動態效果，`globals.css` 另有 CSS 動畫的全域兜底。
 - 需要離場動畫的元件，由呼叫端用 `AnimatePresence` 包住條件渲染；`Modal` 只負責自身進出場，離場期間會忽略鍵盤與點擊。
-- 路由切換只做進場（`src/app/template.tsx`），App Router 無法穩定做離場；載入 → 內容使用 `LoadingGate`。
+- 路由切換只做進場（`src/app/template.tsx`），使用 CSS 動畫 `animate-fade-up`，不用 `m.*`（會把 `opacity: 0` 寫進靜態 HTML，JS 載完前整頁空白）；App Router 無法穩定做離場；載入 → 內容使用 `LoadingGate`。
 - 列表進出場使用 `AnimatePresence initial={false}`，避免首次載入整排播放。
 
 **無障礙**：純圖示按鈕要有 `aria-label`；切換按鈕用 `aria-pressed`；批次選取的卡片用 `role="checkbox"` 與 `aria-checked`；Modal 要有 `role="dialog"`、`aria-modal`、ESC 關閉與焦點管理；頁面要有一個 `<h1>`（可視覺隱藏），整站只有 layout 的一個 `<main>`。

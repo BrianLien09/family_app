@@ -21,7 +21,7 @@ import LoadingGate from '@/components/ui/LoadingGate';
 import { collapse, HOVER_GROW, HOVER_LIFT, listItem, slideX, TAP_SCALE } from '@/lib/motion';
 import FadeSwap from '@/components/ui/FadeSwap';
 import Collapsible from '@/components/ui/Collapsible';
-import { auth } from '@/lib/firebase';
+import { hasSession } from '@/lib/session';
 import toast from 'react-hot-toast';
 
 // 換頁時整頁卡片依方向滑動，讓「上一頁／下一頁」有前後位置感
@@ -73,7 +73,7 @@ export default function RecipesPage() {
 
   // 沒登入就在開啟視窗前擋下，避免使用者填完表單才發現無法儲存
   const openAddModal = () => {
-    if (!auth.currentUser) {
+    if (!hasSession()) {
       toast.error("請先登入才能新增食譜喔！👨‍🍳");
       return;
     }
@@ -83,7 +83,7 @@ export default function RecipesPage() {
   };
 
   const openEditModal = (recipe: Recipe) => {
-    if (!auth.currentUser) {
+    if (!hasSession()) {
       toast.error("請先登入才能編輯食譜 🔒");
       return;
     }

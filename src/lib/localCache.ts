@@ -33,10 +33,33 @@ function removeLegacyKeys(): number {
   return staleKeys.length;
 }
 
+interface LocalCacheEntry {
+  value: unknown;
+  /** 原始字串，用來比對雲端內容是否真的有變 */
+  serialized: string;
+}
+
+/** 讀取快取；不存在、內容損毀或瀏覽器禁用時回傳 null，呼叫端直接改走雲端 */
+export function readLocalCache(key: string): LocalCacheEntry | null {
+  try {
+    const serialized = localStorage.getItem(key);
+    return serialized === null ? null : { value: JSON.parse(serialized), serialized };
+  } catch (error) {
+    console.error('讀取本機快取失敗：', error);
+    return null;
+  }
+}
+
 /** 寫入快取；成功回傳 true。失敗只記錄警告，呼叫端不需另外處理 */
 export function writeLocalCache(key: string, value: unknown): boolean {
-  const serialized = JSON.stringify(value);
+  return writeSerializedCache(key, JSON.stringify(value));
+}
+
+/** 已經有序列化字串時用這個，避免大型清單重複 stringify */
+export function writeSerializedCache(key: string, serialized: string): boolean {
   try {
+    // setItem 是同步寫入，內容沒變就略過，減少啟動時的主執行緒負擔
+    if (localStorage.getItem(key) === serialized) return true;
     localStorage.setItem(key, serialized);
     return true;
   } catch (error) {

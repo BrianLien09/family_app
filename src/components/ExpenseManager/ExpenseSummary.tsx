@@ -1,13 +1,27 @@
 import { useMemo } from 'react';
 import { ExpenseItem, FamilyMember, MEMBER_COLORS } from '@/types';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, LineChart, Line, XAxis, YAxis } from 'recharts';
+import dynamic from 'next/dynamic';
 import clsx from 'clsx';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import FadeSwap from '@/components/ui/FadeSwap';
-import { DURATION } from '@/lib/motion';
+import type { PieDatum, TrendDatum } from './ExpenseCharts';
 
-// recharts 預設動畫約 1.5 秒，比全站節奏慢很多；對齊 DURATION.slow，切月份時數字與圖表同步落定
-const CHART_ANIMATION_MS = DURATION.slow * 1000;
+// 圖表套件比帳本頁其他程式碼加起來還大，改成內容顯示後才載入；卡片高度固定，補上時版面不會跳動
+const ChartUnavailable = () => (
+  <div className="absolute inset-0 flex items-center justify-center text-[#3d3a36] text-sm">
+    圖表載入失敗，請重新整理頁面
+  </div>
+);
+const ExpensePieChart = dynamic<{ data: PieDatum[] }>(
+  // 離線時載不到只影響圖表，不能讓整個帳本頁跟著壞掉
+  () => import('./ExpenseCharts').then(charts => charts.ExpensePieChart, () => ChartUnavailable),
+  { ssr: false },
+);
+const ExpenseTrendChart = dynamic<{ data: TrendDatum[] }>(
+  () => import('./ExpenseCharts').then(charts => charts.ExpenseTrendChart, () => ChartUnavailable),
+  { ssr: false },
+);
+
 const formatMoney = (value: number) => `$${Math.round(value).toLocaleString()}`;
 
 interface ExpenseSummaryProps {
@@ -117,29 +131,7 @@ export default function ExpenseSummary({ expenses, selectedMember }: ExpenseSumm
           </h3>
           <div className="flex-1 relative">
             {pieData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={5}
-                    dataKey="value"
-                    animationDuration={CHART_ANIMATION_MS}
-                  >
-                    {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    formatter={(value: number | string | readonly (number | string)[] | undefined) => `$${Number(value).toLocaleString()}`}
-                    contentStyle={{ backgroundColor: '#ffffff', border: '2px dashed #b87e6b', borderRadius: '12px', boxShadow: '0 8px 24px rgba(61, 58, 54, 0.12)' }}
-                    itemStyle={{ color: '#3d3a36', fontWeight: 'bold' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <ExpensePieChart data={pieData} />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-[#3d3a36] text-sm">
                 尚無支出紀錄
@@ -153,19 +145,7 @@ export default function ExpenseSummary({ expenses, selectedMember }: ExpenseSumm
           <h3 className="text-sm font-bold text-[#3d3a36] mb-4">每日收支趨勢</h3>
           <div className="flex-1 relative">
             {lineData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={lineData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="date" stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#ffffff', border: '2px dashed #b87e6b', borderRadius: '12px', boxShadow: '0 8px 24px rgba(61, 58, 54, 0.12)' }}
-                    labelStyle={{ color: '#3d3a36', fontWeight: 'bold', marginBottom: '4px' }}
-                    itemStyle={{ color: '#3d3a36' }}
-                  />
-                  <Line type="monotone" dataKey="expense" name="支出" stroke="#b87e6b" strokeWidth={2} dot={{ r: 3, fill: '#b87e6b' }} animationDuration={CHART_ANIMATION_MS} />
-                  <Line type="monotone" dataKey="income" name="收入" stroke="#5f7186" strokeWidth={2} dot={{ r: 3, fill: '#5f7186' }} animationDuration={CHART_ANIMATION_MS} />
-                </LineChart>
-              </ResponsiveContainer>
+              <ExpenseTrendChart data={lineData} />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-[#3d3a36] text-sm">
                 尚無紀錄

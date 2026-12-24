@@ -23,7 +23,7 @@ import FadeSwap from '@/components/ui/FadeSwap';
 import Collapsible from '@/components/ui/Collapsible';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import toast from 'react-hot-toast';
-import { auth } from '@/lib/firebase';
+import { hasSession } from '@/lib/session';
 
 // AnimatedNumber 需要穩定的格式函式，放在模組層級
 const formatCount = (value: number) => Math.round(value).toString();
@@ -196,14 +196,14 @@ export default function Home() {
 
   // 資料載入完成後，若尚未登入就提示一次
   useEffect(() => {
-    if (isLoaded && !auth.currentUser) {
+    if (isLoaded && !hasSession()) {
       toast('歡迎！請先登入以儲存行程 🔒', { icon: '👋', duration: 5000 });
     }
   }, [isLoaded]);
 
   const handleOpenAdd = (presetDate?: string) => {
     // 沒登入就不開啟視窗，避免使用者填完才發現無法儲存
-    if (!auth.currentUser) {
+    if (!hasSession()) {
       toast.error("請先登入才能新增行程喔！");
       return;
     }

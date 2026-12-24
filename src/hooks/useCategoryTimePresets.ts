@@ -1,15 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { doc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import toast from 'react-hot-toast';
-import { db, auth } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
+import { loadFirestore, withFirestore } from '@/lib/firestore';
+import { ensureSignedIn } from '@/lib/session';
+import { readSessionProfile } from '@/lib/sessionProfile';
 import { writeLocalCache } from '@/lib/localCache';
 import { CategoryTimePreset, CategoryTimePresets, SubCategoryPreset } from '@/types';
 
 type SubCategoryEntry = { name: string } & SubCategoryPreset;
-const getSettingsRef = () => doc(db, 'settings', 'category_presets');
+const SETTINGS_PATH = ['settings', 'category_presets'] as const;
 
 function migrateAllPresets(raw: CategoryTimePresets): CategoryTimePresets {
   return Object.fromEntries(Object.entries(raw).map(([category, preset]) => {
@@ -22,7 +24,8 @@ function migrateAllPresets(raw: CategoryTimePresets): CategoryTimePresets {
 }
 
 function loadCachedPresets(): CategoryTimePresets {
-  const uid = auth.currentUser?.uid;
+  // 表單在 Auth 確認前就可能打開，先用上次登入帳號的設定帶入預設時間
+  const uid = auth.currentUser?.uid ?? readSessionProfile()?.uid;
   if (!uid || typeof window === 'undefined') return {};
   try {
     const cached = localStorage.getItem('category_time_presets_v2_' + uid) ?? localStorage.getItem('category_time_presets_cache');
@@ -51,16 +54,22 @@ export function useCategoryTimePresets() {
       } catch (error) {
         console.error('讀取分類時間快取失敗：', error);
       }
-      stopSnapshot = onSnapshot(getSettingsRef(), { includeMetadataChanges: true }, (snapshot) => {
-        if (generation !== currentGeneration || auth.currentUser?.uid !== user.uid || snapshot.metadata.hasPendingWrites || snapshot.metadata.fromCache) return;
-        const remote = migrateAllPresets((snapshot.data()?.presets ?? {}) as CategoryTimePresets);
-        setPresets(remote);
-        writeLocalCache(cacheKey, remote);
-      }, (error) => {
-        if (generation !== currentGeneration) return;
+
+      const isCurrent = () => generation === currentGeneration && auth.currentUser?.uid === user.uid;
+      const handleError = (error: unknown) => {
+        if (!isCurrent()) return;
         console.error('分類時間同步失敗：', error);
         toast.error('分類時間同步失敗，目前保留已載入設定');
-      });
+      };
+      withFirestore(({ db, doc, onSnapshot }) => {
+        if (!isCurrent()) return;
+        stopSnapshot = onSnapshot(doc(db, ...SETTINGS_PATH), { includeMetadataChanges: true }, (snapshot) => {
+          if (!isCurrent() || snapshot.metadata.hasPendingWrites || snapshot.metadata.fromCache) return;
+          const remote = migrateAllPresets((snapshot.data()?.presets ?? {}) as CategoryTimePresets);
+          setPresets(remote);
+          writeLocalCache(cacheKey, remote);
+        }, handleError);
+      }, handleError, true);
     });
     return () => {
       generation += 1;
@@ -70,10 +79,11 @@ export function useCategoryTimePresets() {
   }, []);
 
   async function persistCategory(category: string, update: (preset: CategoryTimePreset) => CategoryTimePreset): Promise<boolean> {
-    if (!auth.currentUser) { toast.error('請先登入才能儲存分類時間'); return false; }
+    if (!(await ensureSignedIn())) { toast.error('請先登入才能儲存分類時間'); return false; }
     try {
+      const { db, doc, runTransaction } = await loadFirestore();
       await runTransaction(db, async (transaction) => {
-        const ref = getSettingsRef();
+        const ref = doc(db, ...SETTINGS_PATH);
         const snapshot = await transaction.get(ref);
         const current = migrateAllPresets((snapshot.data()?.presets ?? {}) as CategoryTimePresets);
         // 只修改這個分類，並以交易保留其他家人同時更新的設定。

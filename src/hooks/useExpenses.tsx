@@ -1,13 +1,7 @@
 import { useSharedCollection } from '@/hooks/useSharedCollection';
 // src/hooks/useExpenses.tsx
-import {
-  collection,
-  addDoc,
-  deleteDoc,
-  doc,
-  updateDoc,
-} from 'firebase/firestore';
-import { db, auth } from '@/lib/firebase';
+import { loadFirestore } from '@/lib/firestore';
+import { ensureSignedIn } from '@/lib/session';
 import { omitId } from '@/lib/object';
 import { ExpenseItem } from '@/types';
 import toast from 'react-hot-toast';
@@ -24,12 +18,13 @@ export function useExpenses() {
   const { data: expenses, setData: setExpenses, isLoaded, isRefreshing, refresh, updateCache, restoreData } = useSharedCollection<ExpenseItem>(collectionOptions);
 
   const addExpense = async (newItem: Omit<ExpenseItem, 'id'>) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
       toast.error('請先登入才能新增記錄');
       return false;
     }
 
     try {
+      const { db, addDoc, collection } = await loadFirestore();
       const docRef = await addDoc(collection(db, 'expenses'), {
         ...newItem,
         createdAt: new Date(),
@@ -57,7 +52,7 @@ export function useExpenses() {
 
   // 刪除記錄（含復原）
   const deleteExpense = async (id: string) => {
-    if (!auth.currentUser) return;
+    if (!(await ensureSignedIn())) return;
 
     const itemToDelete = expenses.find(item => item.id === id);
     if (!itemToDelete) return;
@@ -71,6 +66,7 @@ export function useExpenses() {
     });
 
     try {
+      const { db, deleteDoc, doc } = await loadFirestore();
       await deleteDoc(doc(db, 'expenses', id));
 
       toast(
@@ -81,6 +77,7 @@ export function useExpenses() {
               onClick={async () => {
                 toast.dismiss(t.id);
                 try {
+                  const { db, addDoc, collection } = await loadFirestore();
                   const dataToRestore = omitId(itemToDelete);
                   const docRef = await addDoc(collection(db, 'expenses'), {
                     ...dataToRestore,
@@ -117,12 +114,13 @@ export function useExpenses() {
 
   // 更新記錄
   const updateExpense = async (id: string, updatedFields: Partial<ExpenseItem>) => {
-    if (!auth.currentUser) {
+    if (!(await ensureSignedIn())) {
       toast.error('請先登入才能修改記錄');
       return false;
     }
 
     try {
+      const { db, doc, updateDoc } = await loadFirestore();
       const expenseRef = doc(db, 'expenses', id);
       await updateDoc(expenseRef, updatedFields);
 
@@ -147,7 +145,7 @@ export function useExpenses() {
 
   // 批次刪除
   const deleteExpenses = async (ids: string[]) => {
-    if (!auth.currentUser || ids.length === 0) return;
+    if (ids.length === 0 || !(await ensureSignedIn())) return;
 
 
     setExpenses(prev => {
@@ -157,6 +155,7 @@ export function useExpenses() {
     });
 
     try {
+      const { db, deleteDoc, doc } = await loadFirestore();
       await Promise.all(ids.map(id => deleteDoc(doc(db, 'expenses', id))));
       toast.success(`已刪除 ${ids.length} 筆記錄 👋`);
     } catch (error) {

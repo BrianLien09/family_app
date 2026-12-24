@@ -6,7 +6,7 @@ import { FamilyMember, ExpenseItem } from '@/types';
 import { Plus, ChevronLeft, ChevronRight, CheckSquare, ReceiptText } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import toast from 'react-hot-toast';
-import { auth } from '@/lib/firebase';
+import { hasSession } from '@/lib/session';
 import MemberFilter from '@/components/ExpenseManager/MemberFilter';
 import ExpenseSummary from '@/components/ExpenseManager/ExpenseSummary';
 import ExpenseCard from '@/components/ExpenseManager/ExpenseCard';
@@ -74,7 +74,7 @@ export default function ExpensesPage() {
 
   // 未登入提示
   useEffect(() => {
-    if (isLoaded && !auth.currentUser) {
+    if (isLoaded && !hasSession()) {
       toast('歡迎！請先登入以使用帳本功能 🔒', { icon: '👋', duration: 5000 });
     }
   }, [isLoaded]);

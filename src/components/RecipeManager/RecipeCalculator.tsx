@@ -6,8 +6,6 @@ import { Minus, Plus, Edit, Trash2, FileDown } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { useFormSubmission } from '@/hooks/useFormSubmission';
 import SaveButton from '@/components/SaveButton';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 import toast from 'react-hot-toast';
 import FadeSwap from '@/components/ui/FadeSwap';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
@@ -99,6 +97,12 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
     setIsExporting(true);
 
     try {
+      // 兩個套件合計超過 500KB，按下匯出才載入，不拖慢食譜頁
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ]);
+
       // 捕獲 HTML 內容為 Canvas
       const canvas = await html2canvas(pdfContentRef.current, {
         scale: 2, // 提高清晰度

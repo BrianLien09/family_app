@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/BrianLien09/family_app/compare/v0.3.0...v0.3.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **perf:** 修正初次開站空白並加快快取顯示 ([123012e](https://github.com/BrianLien09/family_app/commit/123012e96a653d1ba54c3880ca8195ba1dbf6654))
+
 ## [0.3.0](https://github.com/BrianLien09/family_app/compare/v0.2.1...v0.3.0) (2026-12-23)
 
 

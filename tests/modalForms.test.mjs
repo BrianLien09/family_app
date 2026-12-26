@@ -22,7 +22,7 @@ function createForm(path, props, extraModules = {}) {
     react,
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'fragment' },
     '@/types': { EXPENSE_CATEGORIES: ['餐費'], INCOME_CATEGORIES: ['薪水', '獎金'], FAMILY_MEMBERS: ['共同'], MEMBER_COLORS: { 共同: '#c084fc' } },
-    '@/lib/date': { getTodayDateString: () => '2026-10-23', addYearsToDateString: (value, years) => `${Number(value.slice(0, 4)) + years}${value.slice(4)}` },
+    '@/lib/date': { getTodayDateString: () => '2026-10-23', formatDateLabel: value => value, getRelativeDayLabel: () => null, addYearsToDateString: (value, years) => `${Number(value.slice(0, 4)) + years}${value.slice(4)}` },
     '@/hooks/useFormSubmission': { useFormSubmission: onClose => ({ isSubmitting: false, close: onClose, submit: save => save() }) },
     '@/components/Modal': { __esModule: true, default: 'Modal', ModalActions: 'ModalActions' },
     '@/components/SaveButton': { __esModule: true, default: 'SaveButton' },
@@ -43,9 +43,12 @@ function createForm(path, props, extraModules = {}) {
     '@/components/ui/FadeSwap': { __esModule: true, default: 'FadeSwap' },
     '@/components/ui/AnimatedNumber': { __esModule: true, default: 'AnimatedNumber' },
     '@/components/ui/SegmentedToggle': { __esModule: true, default: 'SegmentedToggle' },
-    '@/components/ui/DatePicker': { __esModule: true, default: 'DatePicker' },
+    '@/components/ui/CalendarPanel': { __esModule: true, default: 'CalendarPanel' },
+    '@/components/ui/TimePanel': { __esModule: true, default: 'TimePanel' },
+    '@/components/ui/PickerTrigger': { __esModule: true, default: 'PickerTrigger' },
+    '@/hooks/useRevealOnOpen': { useRevealOnOpen() {} },
     '@/components/ui/TimeRangePicker': { __esModule: true, default: 'TimeRangePicker' },
-    '@/components/DateManager/CategoryPicker': { __esModule: true, default: 'CategoryPicker' },
+    '@/components/DateManager/CategoryPicker': { __esModule: true, default: 'CategoryPicker', CATEGORY_TILE_CLASS: '' },
     ...extraModules,
   };
   const loaded = { exports: {} };
@@ -98,7 +101,11 @@ test('子分類名稱的 Enter 不會送出整份行程', async () => {
   });
   find(render(), node => node.type === 'button' && node.props.title === '設定此分類的子分類時間').props.onClick();
   find(render(), node => node.props['aria-label'] === '子分類名稱').props.onChange({ target: { value: '週六班' } });
-  find(render(), node => node.type === 'TimeRangePicker' && node.props.ariaLabel === '子分類時間').props.onStartChange('09:00');
+  // 時間在同一格的滾輪面板設定，按完成後要回到子分類設定，名稱也要還在
+  find(render(), node => node.type === 'TimeRangePicker' && node.props.ariaLabel === '子分類時間').props.onActiveFieldChange('start');
+  find(render(), node => node.type === 'TimePanel').props.onStartChange('09:00');
+  find(render(), node => node.type === 'TimePanel').props.onFieldChange(null);
+  assert.equal(find(render(), node => node.props['aria-label'] === '子分類名稱').props.value, '週六班');
   let prevented = false;
   find(render(), node => node.props['aria-label'] === '子分類名稱').props.onKeyDown({ key: 'Enter', nativeEvent: { isComposing: false }, preventDefault() { prevented = true; } });
   await new Promise(resolve => setImmediate(resolve));

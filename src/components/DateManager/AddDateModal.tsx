@@ -13,15 +13,15 @@ import { useRevealOnOpen } from '@/hooks/useRevealOnOpen';
 import Modal, { ModalActions } from '@/components/Modal';
 import { AnimatePresence, m } from 'motion/react';
 import Collapsible from '@/components/ui/Collapsible';
-import FadeSwap from '@/components/ui/FadeSwap';
 import FieldTile, { FIELD_INPUT_CLASS } from '@/components/ui/FieldTile';
+import PickerStage from '@/components/ui/PickerStage';
 import PickerTrigger from '@/components/ui/PickerTrigger';
 import { listItem } from '@/lib/motion';
 import type { CategoryColorMap } from '@/lib/categoryColors';
 import CalendarPanel from '@/components/ui/CalendarPanel';
 import TimePanel from '@/components/ui/TimePanel';
 import TimeRangePicker, { type TimeField } from '@/components/ui/TimeRangePicker';
-import CategoryPicker, { CATEGORY_TILE_CLASS } from '@/components/DateManager/CategoryPicker';
+import CategoryPicker, { CATEGORY_TILE_CLASS } from '@/components/ui/CategoryPicker';
 
 interface AddDateModalProps {
   isOpen: boolean;
@@ -336,6 +336,7 @@ export default function AddDateModal({
           {/* 分類：會帶入標題與預設時間，所以放最前面 */}
           <div className="flex min-w-0 flex-col max-md:mb-1.5 md:border-r md:border-dashed md:border-[#dcd0c2] md:pr-6">
             <CategoryPicker
+              ariaLabel="行程分類"
               className="flex-1"
               isDense={hasManyCategories}
               categories={categories}
@@ -474,21 +475,17 @@ export default function AddDateModal({
             </FieldTile>
           </div>
 
-          {/* 選擇面板：寬螢幕固定在右欄、平常就是攤開的月曆；窄螢幕點了欄位才展開 */}
-          <div
+          <PickerStage
+            id={stageId}
+            isOpen={stage !== null}
+            viewKey={stageView.key}
             className={clsx(
-              'grid min-w-0 transition-[grid-template-rows,margin,visibility] duration-base ease-out-expo md:max-lg:col-start-2 lg:!visible lg:!mt-0 lg:!grid-rows-[minmax(0,1fr)]',
-              stage === null ? 'invisible grid-rows-[0fr] max-md:-mt-2.5' : 'grid-rows-[1fr] md:mt-6',
               isManagingSubCats && 'max-md:order-1',
               timeField ? 'max-md:order-5' : !isManagingSubCats && 'max-md:order-3',
             )}
           >
-            <div id={stageId} className="min-h-0 overflow-hidden">
-              <FadeSwap swapKey={stageView.key} className="h-full rounded-2xl border-2 border-dashed border-[#dcd0c2] bg-[#dcd0c2]/15 p-3">
-                {stageView.content}
-              </FadeSwap>
-            </div>
-          </div>
+            {stageView.content}
+          </PickerStage>
         </div>
       </fieldset>
     </Modal>

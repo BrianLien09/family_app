@@ -86,6 +86,7 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 - 食材反推不可把份數四捨五入後儲存（1 份／1000g 反推 1g 應保留 0.001 份）；儲存前檢查正數與有限值，無效輸入時不得保留舊結果或允許另存、匯出。
 - 收入分類選單的值直接提交，不被固定字串覆蓋；舊紀錄的既有分類編輯時仍要能顯示。
 - 購買紀錄表單：分類不預選；人民幣與記憶體／儲存空間只在分類為「手機」時出現，但已填的人民幣金額切換分類後仍要顯示，不可默默清掉。以手機一個畫面填完為準：短欄位並排；桌面左欄選分類、右欄分組填寫，多出的高度只給備註，不要放大全部欄位；欄位用 `FieldTile`（標籤在框內）、選單用自訂的 `Select`／`PurchaseSelectField`，不要改回原生 `<select>`、整排按鈕或把常用欄位收合。
+- 帳目表單與行程表單同一套版面，共用 `CategoryPicker`、`PickerTrigger`、`PickerStage`、`CalendarPanel`，調整時兩邊一起看。
 - 行程表單：桌面三欄（分類、內容、選擇面板），月曆、時間滾輪與子分類設定共用右欄同一格輪流顯示，切換時彈窗高度不變；手機收合，點了欄位才在該欄位下方展開。欄位（`PickerTrigger`、`TimeRangePicker`）與面板（`CalendarPanel`、`TimePanel`）分開，不要再把面板塞回欄位元件。
 - `useSharedCollection` 讀快取時不經過 `deserialize`，資料型別增減欄位時要升級該集合的 `cachePrefix` 版本，並在 `localCache.ts` 登記舊鍵。
 - `Add*Modal`、`PurchaseModal` 的測試（`tests/modalForms.test.mjs`、`tests/addDateModal.test.mjs`）以固定模組清單模擬依賴，這些檔案不要新增未列在測試模擬清單中的 import，否則會出現 `Unexpected import`；需要新依賴時同步在 `modalForms.test.mjs` 的 `modules` 加上模擬（動效元件以字串型別模擬即可）。

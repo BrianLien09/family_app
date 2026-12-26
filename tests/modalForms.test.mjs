@@ -48,7 +48,9 @@ function createForm(path, props, extraModules = {}) {
     '@/components/ui/PickerTrigger': { __esModule: true, default: 'PickerTrigger' },
     '@/hooks/useRevealOnOpen': { useRevealOnOpen() {} },
     '@/components/ui/TimeRangePicker': { __esModule: true, default: 'TimeRangePicker' },
-    '@/components/DateManager/CategoryPicker': { __esModule: true, default: 'CategoryPicker', CATEGORY_TILE_CLASS: '' },
+    '@/lib/categoryColors': { createCategoryColorMap: () => new Map() },
+    '@/components/ui/PickerStage': { __esModule: true, default: 'PickerStage' },
+    '@/components/ui/CategoryPicker': { __esModule: true, default: 'CategoryPicker', CATEGORY_TILE_CLASS: '' },
     ...extraModules,
   };
   const loaded = { exports: {} };
@@ -76,6 +78,25 @@ test('收入表單提交使用者選擇的分類', async () => {
   await render().props.onSubmit({ preventDefault() {} });
   assert.equal(saved.category, '薪水');
   assert.equal(saved.type, 'income');
+});
+
+test('帳目切換收支會重設分類，舊分類編輯時仍選得到', async () => {
+  let saved;
+  const render = createForm('../src/components/ExpenseManager/AddExpenseModal.tsx', {
+    isOpen: true, onClose() {}, onSubmit: async value => { saved = value; return true; },
+    initialData: { id: 'old', type: 'expense', amount: 100, category: '舊分類', member: '共同', date: '2026-10-23' },
+  });
+  const picker = () => find(render(), node => node.type === 'CategoryPicker');
+  assert.deepEqual([...picker().props.categories], ['餐費', '舊分類']);
+  await render().props.onSubmit({ preventDefault() {} });
+  assert.equal(saved.category, '舊分類');
+
+  find(render(), node => node.type === 'SegmentedToggle').props.onChange('income');
+  assert.deepEqual([...picker().props.categories], ['薪水', '獎金']);
+  picker().props.onChange('獎金');
+  find(render(), node => node.type === 'CalendarPanel').props.onSelect('2026-10-20');
+  await render().props.onSubmit({ preventDefault() {} });
+  assert.deepEqual([saved.type, saved.category, saved.date], ['income', '獎金', '2026-10-20']);
 });
 
 test('極小食材反推保留正份數及烹飪設定，另存後不會除以零', async () => {

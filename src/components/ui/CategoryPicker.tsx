@@ -3,12 +3,14 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import {
-  Cake, CalendarClock, Car, GraduationCap, Plane, Receipt, Scissors, ShieldCheck,
-  ShoppingBag, Smile, Stethoscope, Tag, UtensilsCrossed, type LucideIcon,
+  Cake, CalendarClock, Car, Coins, Droplets, Gamepad2, Gift, GraduationCap, House, Plane, Receipt, Scissors, ShieldCheck,
+  ShoppingBag, Smartphone, Smile, Stethoscope, Tag, TrendingUp, UtensilsCrossed, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { CategoryColorMap, getCategoryColorStyles } from '@/lib/categoryColors';
 
 interface CategoryPickerProps {
+  /** 群組名稱，供螢幕閱讀器辨識 */
+  ariaLabel: string;
   categories: readonly string[];
   value: string;
   onChange: (category: string) => void;
@@ -28,12 +30,21 @@ const ICON_RULES: readonly { keywords: readonly string[]; icon: LucideIcon }[] =
   { keywords: ['牙'], icon: Smile },
   { keywords: ['醫', '診', '看病', '檢查'], icon: Stethoscope },
   { keywords: ['餐', '吃', '飯', '聚'], icon: UtensilsCrossed },
+  // 要排在「費」前面，水電費才不會被當成一般帳單
+  { keywords: ['水電'], icon: Droplets },
   { keywords: ['繳', '費', '帳', '款'], icon: Receipt },
   { keywords: ['生日', '紀念'], icon: Cake },
-  { keywords: ['學', '課', '考'], icon: GraduationCap },
+  { keywords: ['學', '課', '考', '教育'], icon: GraduationCap },
   { keywords: ['旅', '玩', '出國'], icon: Plane },
   { keywords: ['買', '購'], icon: ShoppingBag },
-  { keywords: ['車', '接送'], icon: Car },
+  { keywords: ['車', '接送', '交通'], icon: Car },
+  { keywords: ['娛樂'], icon: Gamepad2 },
+  { keywords: ['房租'], icon: House },
+  { keywords: ['通訊'], icon: Smartphone },
+  { keywords: ['薪'], icon: Wallet },
+  { keywords: ['獎金'], icon: Gift },
+  { keywords: ['投資'], icon: TrendingUp },
+  { keywords: ['回饋'], icon: Coins },
 ];
 
 export function getCategoryIcon(category: string): LucideIcon {
@@ -44,15 +55,15 @@ export function getCategoryIcon(category: string): LucideIcon {
 export const CATEGORY_TILE_CLASS = 'flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 text-xs leading-4 transition-colors duration-fast ease-out-expo';
 
 /**
- * 行程分類選擇器：每個分類以圖示＋專屬色呈現。
- * 為什麼沿用月曆的分類色：使用者在這裡選的顏色，就是存檔後在首頁月曆看到的顏色，
+ * 分類選擇器：每個分類以圖示＋專屬色呈現，行程與帳目共用。
+ * 為什麼行程要傳入月曆的分類色：使用者在這裡選的顏色，就是存檔後在首頁月曆看到的顏色，
  * 選擇時就能建立「顏色＝分類」的對應，比全部都是同色按鈕更容易一眼找到。
  */
-export default function CategoryPicker({ categories, value, onChange, categoryColors, trailing, isDense = false, className }: CategoryPickerProps) {
+export default function CategoryPicker({ ariaLabel, categories, value, onChange, categoryColors, trailing, isDense = false, className }: CategoryPickerProps) {
   return (
     <div
       role="group"
-      aria-label="行程分類"
+      aria-label={ariaLabel}
       className={clsx('grid grid-cols-4 gap-2', isDense ? 'md:grid-cols-3 md:gap-1.5' : 'md:grid-cols-2', className)}
     >
       {categories.map(category => {

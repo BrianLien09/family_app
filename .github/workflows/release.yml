@@ -1,0 +1,43 @@
+# 網站部署成功後，依開發日誌（src/data/changelog.json）自動建立 GitHub Release
+name: Release
+
+on:
+  # 等網站部署成功才發版，建置失敗的程式不會變成正式版本
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+    branches: ["main"]
+
+  # 自動發布失敗時，可以在 Actions 頁面手動重跑
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 連續推送時排隊執行，避免兩次流程同時發布同一個版本
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # 手動執行時若選到其他分支就略過，正式版本只從 main 發布
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # 發布實際部署的那一筆，而不是執行當下的 main
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+
+      # 沒有新版本時腳本會直接結束；只用到 Node 內建模組與 gh，不需要 npm ci
+      - name: 依開發日誌建立 Release
+        run: node scripts/publish-release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

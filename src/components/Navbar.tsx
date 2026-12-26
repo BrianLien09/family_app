@@ -5,22 +5,41 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ScrollText } from 'lucide-react';
 import { m } from 'motion/react';
 import Login from '@/components/Login';
 import { DURATION, EASE_OUT, SPRING_SOFT } from '@/lib/motion';
-import { EXTERNAL_NAV_ITEM, NAV_ITEMS } from '@/lib/navItems';
+import { CHANGELOG_LINK, EXTERNAL_NAV_ITEM, NAV_ITEMS } from '@/lib/navItems';
 import siteIcon from '../../public/icon-192x192.png';
 import { Caveat } from 'next/font/google';
 
 // 品牌名稱改用手寫草寫體，呼應織物手作質感；僅載入 700 字重以減少字型體積
 const brandFont = Caveat({ subsets: ['latin'], weight: ['700'] });
 
+/** 開發日誌不是日常會用的頁面，只放一個圖示，不佔導覽列與分頁列的位置 */
+function ChangelogLink({ isActive }: { isActive: boolean }) {
+  return (
+    <Link
+      href={CHANGELOG_LINK.href}
+      aria-label={CHANGELOG_LINK.name}
+      title={CHANGELOG_LINK.name}
+      aria-current={isActive ? 'page' : undefined}
+      className={clsx(
+        'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-fast',
+        isActive ? 'bg-[#b87e6b] text-[#f0ece1]' : 'text-[#3d3a36] hover:bg-[#dcd0c2]/30 hover:text-[#b87e6b]',
+      )}
+    >
+      <ScrollText size={20} aria-hidden="true" />
+    </Link>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(true);
   // 首頁顯示品牌字，其他頁在手機改顯示頁名，頁面內就不必再放一次大標題
-  const pageTitle = pathname === '/' ? undefined : NAV_ITEMS.find((item) => item.href === pathname)?.name;
+  const pageTitle = pathname === '/' ? undefined : [...NAV_ITEMS, CHANGELOG_LINK].find((item) => item.href === pathname)?.name;
+  const isChangelog = pathname === CHANGELOG_LINK.href;
 
   // 滾動偵測，加上 rAF 節流
   // 為何用 rAF：手機快速滾動時 scroll 事件可能 1 秒上百次，逐次 setState 會造成不必要的 re-render；
@@ -82,7 +101,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav + Login */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 md:max-lg:gap-2">
           <div className="hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map((item) => {
               const isActive = pathname === item.href;
@@ -92,7 +111,7 @@ export default function Navbar() {
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={clsx(
-                    'relative whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors duration-fast',
+                    'relative whitespace-nowrap rounded-lg px-4 py-2 text-sm max-xl:px-2.5 font-bold transition-colors duration-fast',
                     isActive ? 'text-[#f0ece1]' : 'text-[#3d3a36] hover:bg-[#dcd0c2]/30 hover:text-[#b87e6b]',
                   )}
                 >
@@ -112,20 +131,22 @@ export default function Navbar() {
               href={EXTERNAL_NAV_ITEM.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold text-[#3d3a36] transition-colors duration-fast hover:bg-[#dcd0c2]/30 hover:text-[#b87e6b]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm max-xl:px-2.5 font-bold text-[#3d3a36] transition-colors duration-fast hover:bg-[#dcd0c2]/30 hover:text-[#b87e6b]"
             >
               {EXTERNAL_NAV_ITEM.name}
               <ExternalLink size={16} className="shrink-0" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="hidden shrink-0 md:block">
+          <div className="hidden shrink-0 items-center gap-2 md:flex">
+            <ChangelogLink isActive={isChangelog} />
             <Login />
           </div>
         </div>
 
-        {/* 手機的頁面切換交給底部分頁列（MobileTabBar），這裡只留登入 */}
-        <div className="shrink-0 md:hidden">
+        {/* 手機的頁面切換交給底部分頁列（MobileTabBar），這裡只留開發日誌與登入 */}
+        <div className="flex shrink-0 items-center gap-1 md:hidden">
+          <ChangelogLink isActive={isChangelog} />
           <Login />
         </div>
       </div>

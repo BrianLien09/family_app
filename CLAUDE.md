@@ -4,7 +4,7 @@
 
 ## 專案概覽
 
-Family Hub：Next.js 16（App Router）+ React 19 + TypeScript strict 的家庭工具，提供總覽／行事曆、食譜、家庭帳本與購買紀錄。Tailwind CSS 3（Woven & Weft 大地色系）、`motion` 動畫、Firebase（Firestore + Auth）、靜態匯出部署到 GitHub Pages。
+Family Hub：Next.js 16（App Router）+ React 19 + TypeScript strict 的家庭工具，提供總覽／行事曆、食譜、家庭帳本、購買紀錄與開發日誌。Tailwind CSS 3（Woven & Weft 大地色系）、`motion` 動畫、Firebase（Firestore + Auth）、靜態匯出部署到 GitHub Pages。
 
 ## 常用指令
 
@@ -15,6 +15,8 @@ npm run lint             # 執行 ESLint
 npx tsc --noEmit         # 執行 TypeScript 型別檢查
 npm run build            # 建置 Next.js 靜態匯出至 out/
 npm run deploy           # 建置並發佈 out/ 至 gh-pages
+npm run changelog        # 依 commit 更新開發日誌並同步版本號
+npm run release:preview  # 預覽下一個 GitHub Release（唯讀）
 node --test tests/*.test.mjs
 node --test tests/sync.test.mjs
 node --test --test-name-pattern="即時更新" tests/sync.test.mjs
@@ -99,7 +101,17 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 ## CI 與版本流程
 
 - `.github/workflows/deploy.yml` 在 `main` 推送後建置 `out/` 並部署 GitHub Pages（Node.js 20，Firebase 公開設定由 GitHub Secrets 注入）。
-- `.github/workflows/release-please.yml` 依 `main` 的 Conventional Commit 建立版本更新 PR；`feat`、`fix` 與 `BREAKING CHANGE` 會影響版本號。它在部署成功後才執行，並自動合併版本 PR、建立 GitHub Release；因此每次發版後遠端 `main` 會多一個版本 commit，下次推送前先 `git pull --rebase`。改 `deploy.yml` 的 `name` 時要同步更新它的 `workflow_run`。
+- `.github/workflows/release.yml` 在部署成功後執行 `scripts/publish-release.mjs`，依開發日誌建立 GitHub Release；沒有新版本就直接結束，可重複執行。改 `deploy.yml` 的 `name` 時要同步更新它的 `workflow_run`。
+
+## 開發日誌
+
+- 日誌、`package.json` 版本號、GitHub Release 一律以 `src/data/changelog.json` 為準；此檔由 `npm run changelog` 產生，不手動編輯，也不手動改版本號或建立 Release。
+- 流程：產品 commit → `npm run changelog` → 確認印出的最新版本併得對不對 → 以 `docs(changelog): 更新開發日誌` 提交日誌與 `package.json`、`package-lock.json` → push。漏掉中間步驟就不會發版。
+- 產品 commit 一定要寫 scope，同一天同一塊功能才會併成一版；scope 與功能的對照在 `scripts/update-changelog.mjs` 的 `AREAS`，新增功能時補進去。
+- 條列寫成 `- [新增] 重點：說明`，標記有 `[新增]`、`[改善]`、`[修正]`、`[維護]`（不列入日誌），用家人看得懂的話描述畫面上的變化。
+- 歸版或文案要調整時，在 `scripts/changelog-notes.json` 以短 hash 覆寫（`level`、`title`、`items`、`skip`、`merge`、`cardTitle`），不改寫 commit 歷史。產品 commit 若被 amend 或 rebase，要重跑 `npm run changelog`。
+- v0.4.0 以前固定在 `scripts/changelog-history.json`，不重新編號；`until` 之後的 commit 才由腳本歸版。
+- `src/data/changelog.json` 只由 `/changelog` 頁匯入，不要在 Navbar 等全站元件引用，否則每頁都會多載整份日誌。
 
 ## Git Commit
 

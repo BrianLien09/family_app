@@ -31,3 +31,6 @@ export const EXTERNAL_NAV_ITEM: NavItem = {
   href: 'https://brianlien09.github.io/schedule_app/',
   icon: MoonTabIcon,
 };
+
+/** 開發日誌：導覽列右側的圖示入口，不在分頁切換的行列 */
+export const CHANGELOG_LINK = { name: '開發日誌', href: '/changelog' } as const;

@@ -59,9 +59,15 @@
 - **Woven & Weft 介面**：使用暖米、燕麥白、鐵鏽紅與石板藍，搭配虛線縫線與紙卡質感。
 - **PWA**：可安裝到主畫面；Service Worker 快取靜態資源與已載入資料的瀏覽情境。
 
-## 版本管理
+## 開發日誌與版本管理
 
-版本從 `0.1.0` 開始。首次執行會從初始 commit 彙整既有功能，建立第一個版本更新 PR；之後推送 Conventional Commit 到 `main`，Release Please 會依提交內容建立版本更新 PR：`feat` 升次版、`fix` 升修訂版，`BREAKING CHANGE` 升主版。網站部署成功後會自動合併版本 PR，更新 `package.json`、`package-lock.json` 與 `CHANGELOG.md`，並建立 `vX.Y.Z` GitHub Release。
+網站的「開發日誌」頁（導覽列右側圖示）列出每一版改了什麼。日誌、`package.json` 版本號與 GitHub Release 都由同一份資料產生：
+
+1. 以 Conventional Commit 提交，內文條列寫成 `- [新增] 重點：說明`（另有 `[改善]`、`[修正]`；`[維護]` 不列入日誌）。
+2. 執行 `npm run changelog`，更新 `src/data/changelog.json` 並同步版本號，再以 `docs(changelog): 更新開發日誌` 提交。
+3. 推送到 `main`。網站部署成功後，會依日誌自動建立 `vX.Y.Z` GitHub Release；一次推送多個版本時合併成一則。
+
+有條列說明的 `feat` 升次版，其餘升修訂版，`!` 或 `BREAKING CHANGE` 升主版；同一天、同一塊功能會併成一版。推送前可用 `npm run release:preview` 預覽發布內容（需登入 GitHub CLI）。v0.4.0 以前的內容固定在 `scripts/changelog-history.json`。
 
 ## 技術架構
 

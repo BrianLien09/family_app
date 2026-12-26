@@ -1,12 +1,14 @@
 {
   "name": "family",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "changelog": "node scripts/update-changelog.mjs",
+    "release:preview": "node scripts/publish-release.mjs --dry-run",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d out -t"
   },

@@ -104,7 +104,7 @@ test('極小食材反推保留正份數及烹飪設定，另存後不會除以�
   let saved;
   const recipe = { id: 'recipe', title: '麵包', baseServings: 1, ingredients: [{ id: 'flour', name: '麵粉', amount: 1000, unit: 'g' }], cookingTime: { value: 180, unit: '度', minutes: 30 } };
   const render = createForm('../src/components/RecipeManager/RecipeCalculator.tsx', { recipe, onClose() {}, onDelete() {}, onEdit() {}, onAdd: async value => { saved = value; return true; } });
-  find(render(), node => node.type === 'button' && node.props.children === '依食材反推').props.onClick();
+  find(render(), node => node.type === 'SegmentedToggle').props.onChange('ingredient');
   find(render(), node => node.type === 'input' && node.props.placeholder === '例如：150').props.onChange({ target: { value: '1' } });
   const modal = find(render(), node => node.type === 'Modal');
   await find(modal.props.footer, node => node.type === 'SaveButton').props.onClick();
@@ -112,6 +112,25 @@ test('極小食材反推保留正份數及烹飪設定，另存後不會除以�
   assert.equal(saved.ingredients[0].amount, 1);
   assert.equal(saved.cookingTime.minutes, 30);
   assert.ok(Number.isFinite(1 / saved.baseServings));
+});
+
+test('換算份數可清空重打，切換方式後不沿用舊重量', () => {
+  const recipe = { id: 'recipe', title: '麵包', baseServings: 2, ingredients: [{ id: 'flour', name: '麵粉', amount: 1000, unit: 'g' }] };
+  const render = createForm('../src/components/RecipeManager/RecipeCalculator.tsx', { recipe, onClose() {}, onDelete() {}, onEdit() {}, onAdd: async () => true });
+  const servings = () => find(render(), node => node.type === 'input' && node.props.type === 'number');
+  servings().props.onChange({ target: { value: '' } });
+  assert.equal(servings().props.value, '');
+  servings().props.onBlur();
+  assert.equal(servings().props.value, '2');
+
+  const changeMode = mode => find(render(), node => node.type === 'SegmentedToggle').props.onChange(mode);
+  const weight = () => find(render(), node => node.type === 'input' && node.props.placeholder === '例如：150');
+  changeMode('ingredient');
+  weight().props.onChange({ target: { value: '500' } });
+  changeMode('servings');
+  assert.equal(servings().props.value, '1');
+  changeMode('ingredient');
+  assert.equal(weight().props.value, '');
 });
 
 test('子分類名稱的 Enter 不會送出整份行程', async () => {
@@ -140,7 +159,7 @@ test('反推重量失效後不會另存上一組結果', async () => {
   let saves = 0;
   const recipe = { id: 'recipe', title: '麵包', baseServings: 1, ingredients: [{ id: 'flour', name: '麵粉', amount: 1000, unit: 'g' }] };
   const render = createForm('../src/components/RecipeManager/RecipeCalculator.tsx', { recipe, onClose() {}, onDelete() {}, onEdit() {}, onAdd: async () => { saves++; return true; } });
-  find(render(), node => node.type === 'button' && node.props.children === '依食材反推').props.onClick();
+  find(render(), node => node.type === 'SegmentedToggle').props.onChange('ingredient');
   const changeWeight = value => find(render(), node => node.type === 'input' && node.props.placeholder === '例如：150').props.onChange({ target: { value } });
   changeWeight('150');
   for (const value of ['0', '-1', '']) {

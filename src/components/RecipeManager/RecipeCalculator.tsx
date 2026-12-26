@@ -1,14 +1,18 @@
 'use client';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import clsx from 'clsx';
 import { Recipe } from '@/types';
-import { Minus, Plus, Edit, Trash2, FileDown } from 'lucide-react';
+import { Calculator, ChefHat, Clock, Edit, FileDown, Minus, Plus, Scale, StickyNote, Trash2, Users } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { useFormSubmission } from '@/hooks/useFormSubmission';
 import SaveButton from '@/components/SaveButton';
 import toast from 'react-hot-toast';
 import FadeSwap from '@/components/ui/FadeSwap';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import FieldTile, { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS, FIELD_TILE_CLASS } from '@/components/ui/FieldTile';
+import SegmentedToggle, { type SegmentedOption } from '@/components/ui/SegmentedToggle';
+import Select from '@/components/ui/Select';
 import { formatCookingTime } from '@/lib/recipes';
 
 interface RecipeCalculatorProps {
@@ -21,6 +25,20 @@ interface RecipeCalculatorProps {
 
 type ScaleMode = 'servings' | 'ingredient';
 
+interface InfoTileProps {
+  label: string;
+  icon: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+const MODE_OPTIONS: readonly SegmentedOption<ScaleMode>[] = [
+  { value: 'servings', label: '依份量調整', color: '#5f7186' },
+  { value: 'ingredient', label: '依食材反推', color: '#5f7186' },
+];
+const ICON_SIZE = 18;
+const STEP_BUTTON_CLASS = 'flex w-12 shrink-0 items-center justify-center rounded-xl bg-[#dcd0c2]/35 text-[#5f7186] transition-colors duration-fast ease-out-expo hover:bg-[#dcd0c2]/55 active:bg-[#dcd0c2]/70';
+
 // 放在模組層級：AnimatedNumber 的 format 需要穩定參照，補間中的每一幀都會呼叫
 function formatAmount(num: number) {
   if (num > 0 && num < 0.1) return Number(num.toPrecision(6)).toString();
@@ -32,11 +50,31 @@ function formatScale(scale: number) {
   return scale < 0.01 ? formatAmount(scale) : scale.toFixed(2);
 }
 
+// 反推出來的份數可能是無限小數，只在顯示時收短，實際換算仍用完整數值
+function formatServings(servings: number) {
+  return Number(servings.toPrecision(6)).toString();
+}
+
+/** 只供閱讀的色塊：外觀跟輸入欄位一致，但沒有 hover 與焦點框，看得出不能編輯 */
+function InfoTile({ label, icon, children, className }: InfoTileProps) {
+  return (
+    <div className={clsx(FIELD_TILE_CLASS, 'hover:!bg-[#dcd0c2]/35', className)}>
+      <span aria-hidden="true" className="flex shrink-0 text-[#5f7186]">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className={FIELD_LABEL_CLASS}>{label}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onEdit }: RecipeCalculatorProps) {
   const { isSubmitting, submit, close } = useFormSubmission(onClose);
   const [mode, setMode] = useState<ScaleMode>('servings');
   const [scale, setScale] = useState(1);
   const [customServings, setCustomServings] = useState(recipe.baseServings);
+  // 輸入途中的文字，清空重打時不會被跳回；離開欄位後改回顯示實際份數
+  const [servingsDraft, setServingsDraft] = useState<string | null>(null);
   const [refIngredientId, setRefIngredientId] = useState(recipe.ingredients[0]?.id || '');
   const [targetAmount, setTargetAmount] = useState<string>('');
   const pdfContentRef = useRef<HTMLDivElement>(null); // PDF 內容容器
@@ -48,6 +86,17 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
     if (!Number.isFinite(newServings) || newServings < 0.1) return;
     setCustomServings(newServings);
     setScale(newServings / recipe.baseServings);
+  };
+
+  const adjustServings = (newServings: number) => {
+    setServingsDraft(null);
+    handleServingsChange(newServings);
+  };
+
+  const handleModeChange = (nextMode: ScaleMode) => {
+    setMode(nextMode);
+    // 份數可能已經改過，留著上次的重量會和換算結果對不上
+    setTargetAmount('');
   };
 
   const currentRefIngredient = useMemo(() => 
@@ -74,7 +123,7 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
 
   const handleSaveAsNew = async () => {
     if (!hasValidScale) return;
-    const newTitle = `${recipe.title} (${customServings}人份)`;
+    const newTitle = `${recipe.title} (${formatServings(customServings)}人份)`;
     const newIngredients = recipe.ingredients.map(ing => ({
       ...ing,
       amount: Number((ing.amount * scale).toPrecision(6))
@@ -139,7 +188,7 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
       }
 
       // 儲存檔案
-      const fileName = `${recipe.title.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_')}_${customServings}人份.pdf`;
+      const fileName = `${recipe.title.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_')}_${formatServings(customServings)}人份.pdf`;
       pdf.save(fileName);
     } catch (error) {
       console.error('PDF 匯出失敗:', error);
@@ -149,6 +198,8 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
       setIsExporting(false);
     }
   };
+
+  const sliderMax = Math.max(10, recipe.baseServings * 3, customServings);
 
   return (
     <>
@@ -171,7 +222,7 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
             {recipe.title}
           </h1>
           <div style={{ fontSize: '14px', color: '#6b7280', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-            <span>📊 目標份數: <strong>{customServings} 人份</strong></span>
+            <span>📊 目標份數: <strong>{formatServings(customServings)} 人份</strong></span>
             <span>🔢 縮放倍率: <strong>{formatScale(scale)}x</strong></span>
             <span>📋 基準份數: {recipe.baseServings} 人份</span>
             {cookingTimeLabel && (
@@ -219,7 +270,7 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
         </div>
       </div>
 
-      <Modal title={recipe.title} onClose={close} size="workspace" isBusy={isSubmitting || isExporting}
+      <Modal title={recipe.title} onClose={close} size="tall" isBusy={isSubmitting || isExporting}
         headerActions={<>
           <button type="button" disabled={isSubmitting || isExporting} onClick={onEdit} className="modal-icon-button" aria-label="編輯食譜"><Edit size={20} /></button>
           <button type="button" disabled={isSubmitting || isExporting} onClick={() => onDelete(recipe.id)} className="modal-icon-button" aria-label="刪除食譜"><Trash2 size={20} /></button>
@@ -229,45 +280,126 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
           <button type="button" disabled={isSubmitting || isExporting || !hasValidScale} onClick={handleExportPDF} className="modal-secondary"><FileDown size={18} /><FadeSwap as="span" swapKey={isExporting ? 'exporting' : 'idle'}>{isExporting ? '匯出中…' : 'PDF'}</FadeSwap></button>
           <SaveButton type="button" disabled={isExporting || !hasValidScale} isSubmitting={isSubmitting} onClick={handleSaveAsNew} className="modal-primary">另存新食譜</SaveButton>
         </>}>
-        <fieldset disabled={isSubmitting || isExporting} className="grid min-w-0 grid-cols-1 items-start gap-6 border-0 p-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <div className="min-w-0 space-y-5">
-            <h3 className="text-sm font-bold">份量換算</h3>
-            <div className="grid grid-cols-2 gap-2" role="group" aria-label="換算方式">
-              <button type="button" className="modal-choice" aria-pressed={mode === 'servings'} onClick={() => setMode('servings')}>依份量調整</button>
-              <button type="button" className="modal-choice" aria-pressed={mode === 'ingredient'} onClick={() => setMode('ingredient')}>依食材反推</button>
-            </div>
-            {/* 換算方式切換用交叉淡入，不整塊彈出；key 由 FadeSwap 的 swapKey 提供 */}
-            <FadeSwap swapKey={mode}>{mode === 'servings' ? <div className="space-y-4">
-              <label className="modal-field" htmlFor="target-servings">製作份數</label>
-              <div className="flex min-w-0 items-center gap-2">
-                <button type="button" className="modal-icon-button" aria-label="減少半份" onClick={() => handleServingsChange(customServings - 0.5)}><Minus size={20} /></button>
-                <input id="target-servings" className="modal-input text-center" type="number" inputMode="decimal" min="0.1" step="any" value={customServings} onChange={e => handleServingsChange(Number(e.target.value))} />
-                <button type="button" className="modal-icon-button" aria-label="增加半份" onClick={() => handleServingsChange(customServings + 0.5)}><Plus size={20} /></button>
+        <fieldset disabled={isSubmitting || isExporting} className="contents">
+          {/* 和新增食譜同一套版面：桌面兩欄（份量 → 食材），手機單欄；
+              左欄在手機用 contents 攤平，備註才能用 order 排到食材後面 */}
+          <div className="flex min-w-0 shrink-0 flex-col gap-2.5 md:grid md:grow md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-x-6 md:gap-y-0">
+
+            <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
+              <SegmentedToggle ariaLabel="換算方式" options={MODE_OPTIONS} value={mode} onChange={handleModeChange} />
+
+              {/* 換算方式切換用交叉淡入，不整塊彈出；key 由 FadeSwap 的 swapKey 提供 */}
+              <FadeSwap swapKey={mode}>{mode === 'servings' ? (
+                <div className="space-y-1">
+                  <div className="flex min-w-0 gap-2">
+                    <button type="button" className={STEP_BUTTON_CLASS} aria-label="減少半份" onClick={() => adjustServings(customServings - 0.5)}><Minus size={20} /></button>
+                    <FieldTile label="製作份數" icon={<Users size={ICON_SIZE} />}>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min="0.1"
+                        step="any"
+                        className={clsx(FIELD_INPUT_CLASS, 'tabular-nums md:text-xl md:leading-7')}
+                        value={servingsDraft ?? formatServings(customServings)}
+                        onChange={e => { setServingsDraft(e.target.value); handleServingsChange(Number(e.target.value)); }}
+                        onBlur={() => setServingsDraft(null)}
+                      />
+                    </FieldTile>
+                    <button type="button" className={STEP_BUTTON_CLASS} aria-label="增加半份" onClick={() => adjustServings(customServings + 0.5)}><Plus size={20} /></button>
+                  </div>
+                  <input
+                    aria-label="調整製作份數"
+                    className="range-slider"
+                    type="range"
+                    min="0.1"
+                    max={sliderMax}
+                    step="0.1"
+                    value={customServings}
+                    style={{ '--range-progress': Math.max(0, (customServings - 0.1) / (sliderMax - 0.1)) } as CSSProperties}
+                    onChange={e => adjustServings(Number(e.target.value))}
+                  />
+                </div>
+              ) : (
+                <div className="space-y-2.5 md:space-y-4">
+                  <Select
+                    label="已知食材"
+                    icon={<ChefHat size={ICON_SIZE} />}
+                    options={recipe.ingredients.map(ingredient => ({ value: ingredient.id, label: `${ingredient.name}（原 ${ingredient.amount} ${ingredient.unit}）` }))}
+                    value={refIngredientId}
+                    onChange={id => { setRefIngredientId(id); setTargetAmount(''); }}
+                  />
+                  <FieldTile label={`現有重量（${currentRefIngredient?.unit ?? ''}）`} icon={<Scale size={ICON_SIZE} />}>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={Number.MIN_VALUE}
+                      step="any"
+                      aria-invalid={Boolean(targetAmount) && !hasValidScale}
+                      aria-describedby={!hasValidScale ? 'scale-feedback' : undefined}
+                      className={clsx(FIELD_INPUT_CLASS, 'tabular-nums md:text-xl md:leading-7')}
+                      placeholder="例如：150"
+                      value={targetAmount}
+                      onChange={e => handleIngredientScale(e.target.value)}
+                    />
+                  </FieldTile>
+                </div>
+              )}</FadeSwap>
+
+              <div className={clsx('grid gap-2.5 md:gap-3', cookingTimeLabel && 'grid-cols-2')}>
+                <InfoTile label="換算結果" icon={<Calculator size={ICON_SIZE} />}>
+                  <p id="scale-feedback" className="break-words font-semibold leading-6 tabular-nums [word-break:keep-all] max-md:text-sm max-md:leading-6" aria-live="polite">
+                    <FadeSwap as="span" swapKey={hasValidScale ? mode : 'invalid'}>
+                      {!hasValidScale && (currentRefIngredient?.amount ? '請輸入重量' : '原用量為 0')}
+                      {hasValidScale && mode === 'ingredient' && <><AnimatedNumber value={customServings} format={formatAmount} /> 人份・</>}
+                      {hasValidScale && <><AnimatedNumber value={scale} format={formatScale} /> 倍</>}
+                    </FadeSwap>
+                  </p>
+                </InfoTile>
+                {cookingTimeLabel && (
+                  <InfoTile label="烹飪設定" icon={<Clock size={ICON_SIZE} />}>
+                    <p className="break-words font-semibold leading-6 tabular-nums [word-break:keep-all] max-md:text-sm max-md:leading-6">{cookingTimeLabel}</p>
+                  </InfoTile>
+                )}
               </div>
-              <input aria-label="調整製作份數" className="min-h-11 w-full accent-[#b87e6b]" type="range" min="0.1" max={Math.max(10, recipe.baseServings * 3, customServings)} step="0.1" value={customServings} onChange={e => handleServingsChange(Number(e.target.value))} />
-            </div> : <div className="space-y-4">
-              <label className="modal-field">已知食材<select className="modal-input" value={refIngredientId} onChange={e => { setRefIngredientId(e.target.value); setTargetAmount(''); }}>
-                {recipe.ingredients.map(ingredient => <option key={ingredient.id} value={ingredient.id}>{ingredient.name}（原 {ingredient.amount} {ingredient.unit}）</option>)}
-              </select></label>
-              <label className="modal-field">現有重量（{currentRefIngredient?.unit}）<input className="modal-input" type="number" inputMode="decimal" min={Number.MIN_VALUE} step="any" aria-invalid={Boolean(targetAmount) && !hasValidScale} aria-describedby={!hasValidScale ? 'scale-feedback' : undefined} placeholder="例如：150" value={targetAmount} onChange={e => handleIngredientScale(e.target.value)} /></label>
-            </div>}</FadeSwap>
-            <p id="scale-feedback" className="rounded-xl bg-[#dcd0c2]/30 p-4 text-sm leading-7" aria-live="polite"><FadeSwap as="span" swapKey={hasValidScale ? 'scale' : 'invalid'}>{hasValidScale
-              ? <>製作 <AnimatedNumber value={customServings} format={formatAmount} /> 人份 · 原食譜的 <AnimatedNumber value={scale} format={formatScale} /> 倍</>
-              : '請輸入大於 0 的重量，並確認原食材用量大於 0。'}</FadeSwap></p>
-            {cookingTimeLabel && <p className="text-sm leading-7 text-[#5f6368]">烹飪設定：{cookingTimeLabel}</p>}
-            {recipe.description && <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#5f6368]">{recipe.description}</p>}
+
+              {/* 備註吃掉桌面剩下的高度，太長就在色塊裡捲動；手機沒有備註時不佔位置 */}
+              <InfoTile
+                label="備註"
+                icon={<StickyNote size={ICON_SIZE} />}
+                className={clsx('custom-scrollbar !items-start max-md:order-2 max-md:!py-2.5 md:min-h-[4.5rem] md:basis-0 md:grow md:overflow-y-auto md:!py-2', !recipe.description && 'max-md:hidden')}
+              >
+                <p className={clsx('whitespace-pre-wrap break-words text-base leading-6', !recipe.description && 'text-[#78716c]')}>{recipe.description || '沒有備註'}</p>
+              </InfoTile>
+            </div>
+
+            {/* 食材：桌面用絕對定位填滿右欄，項目再多也只在面板裡捲動 */}
+            <section aria-labelledby="calculator-ingredients" className="min-w-0 max-md:order-1 md:relative">
+              <div className="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-[#dcd0c2] bg-[#dcd0c2]/15 p-3 md:absolute md:inset-0">
+                <div className="flex shrink-0 items-baseline justify-between gap-3 px-1">
+                  <h3 id="calculator-ingredients" className="text-sm font-bold">所需食材</h3>
+                  <span className="text-xs tabular-nums text-[#5f6368]">{recipe.ingredients.length} 項</span>
+                </div>
+                <div className="custom-scrollbar min-h-0 md:grow md:overflow-y-auto">
+                  {/* 提示↔結果只在有效性改變時交叉淡入；份數連續調整時由 AnimatedNumber 補間，不重播整塊 */}
+                  <FadeSwap swapKey={hasValidScale ? 'result' : 'hint'} className="space-y-2">
+                    {!hasValidScale && <p className="px-1 py-2 text-sm leading-6 text-[#5f6368]">請輸入大於 0 的重量，並確認原食材用量大於 0。</p>}
+                    {hasValidScale && recipe.ingredients.map(ingredient => (
+                      <div
+                        key={ingredient.id}
+                        className={clsx(
+                          'flex min-h-12 min-w-0 items-center justify-between gap-3 rounded-xl border-2 px-3 py-2 transition-colors duration-base ease-out-expo',
+                          mode === 'ingredient' && ingredient.id === refIngredientId ? 'border-[#5f7186]/50 bg-[#5f7186]/10' : 'border-transparent bg-[#dcd0c2]/35',
+                        )}
+                      >
+                        <span className="min-w-0 break-words font-semibold">{ingredient.name}</span>
+                        <span className="max-w-[60%] shrink-0 break-words text-right font-bold tabular-nums text-[#5f7186]"><AnimatedNumber value={ingredient.amount * scale} format={formatAmount} /> {ingredient.unit}</span>
+                      </div>
+                    ))}
+                  </FadeSwap>
+                </div>
+              </div>
+            </section>
           </div>
-          <section className="min-w-0 space-y-3" aria-labelledby="calculator-ingredients">
-            <h3 id="calculator-ingredients" className="text-sm font-bold">所需食材</h3>
-            {/* 提示↔結果只在有效性改變時交叉淡入；份數連續調整時由 AnimatedNumber 補間，不重播整塊 */}
-            <FadeSwap swapKey={hasValidScale ? 'result' : 'hint'} className="space-y-3">
-              {!hasValidScale && <p className="text-sm leading-7 text-[#5f6368]">填寫有效重量後顯示換算結果。</p>}
-              {hasValidScale && recipe.ingredients.map(ingredient => <div key={ingredient.id} className={`flex min-w-0 flex-wrap items-baseline justify-between gap-3 rounded-xl border p-4 transition-colors duration-base ease-out-expo ${mode === 'ingredient' && ingredient.id === refIngredientId ? 'border-[#5f7186]/50 bg-[#5f7186]/10' : 'border-[#dcd0c2]/70'}`}>
-                <span className="min-w-0 break-words font-medium">{ingredient.name}</span>
-                <span className="ml-auto break-words text-right font-semibold tabular-nums text-[#5f7186]"><AnimatedNumber value={ingredient.amount * scale} format={formatAmount} /> {ingredient.unit}</span>
-              </div>)}
-            </FadeSwap>
-          </section>
         </fieldset>
       </Modal>
     </>

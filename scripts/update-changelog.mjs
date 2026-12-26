@@ -6,7 +6,7 @@
  * （src/data/changelog.json，以及版本號跟著同步的 package.json、package-lock.json）
  *
  * 內容分成兩段：
- * - v0.34.0（含）以前：scripts/changelog-history.json 的固定內容。早期 commit 格式不一，自動歸類出來不好讀，
+ * - v2.8.0（含）以前：scripts/changelog-history.json 的固定內容。早期 commit 格式不一，自動歸類出來不好讀，
  *   所以人工整理過一次；這些版本多半已有 GitHub Release，不會再變動
  * - 之後：每次都從 until 之後的 commit 重新產生，不在舊檔案上累加，
  *   所以重跑幾次結果都一樣，也不會因為漏跑一次而少記

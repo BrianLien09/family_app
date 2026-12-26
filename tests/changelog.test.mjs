@@ -71,8 +71,9 @@ test('固定的歷史檔版本不重複，且由新到舊排列', () => {
   const sorted = [...versions].sort((a, b) => compareVersions(b.version, a.version));
   assert.deepEqual(versionsOf(versions), versionsOf(sorted));
   assert.equal(new Set(versionsOf(versions)).size, versions.length);
-  // 小版本的修補號一定是 0，修補版本一定不是，避免等級和號碼又對不上
-  assert.ok(versions.every(({ level, version }) => level === 'major' || (level === 'minor') === version.endsWith('.0')));
+  // 等級要和號碼的樣子一致，避免小版本又被編成修補版本
+  const levelOf = version => (version.endsWith('.0.0') ? 'major' : version.endsWith('.0') ? 'minor' : 'patch');
+  assert.ok(versions.every(({ level, version }) => level === levelOf(version)));
   assert.ok(versions.every(({ items, commits }) => items.length > 0 && commits.length > 0));
 });
 

@@ -311,7 +311,6 @@ body[data-immersive='true'] #navbar {
     .modal-viewport { padding: 1.5rem; }
     .modal-panel { border-radius: 1.5rem; }
     .modal-regular { max-width: 32rem; }
-    .modal-wide { max-width: 48rem; }
     .modal-workspace { max-width: 64rem; }
     /* 固定高度的大表單：多出來的高度由表單裡的備註吸收，切換欄位時彈窗不會忽高忽低；矮視窗少留一點上下空白 */
     .modal-tall {

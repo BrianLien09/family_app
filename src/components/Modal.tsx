@@ -19,7 +19,7 @@ interface ModalProps {
   footer?: ReactNode;
   headerActions?: ReactNode;
   /** 手機除了 compact（確認對話框）維持置中，其餘都是貼齊底部的抽屜；尺寸只影響桌面寬度 */
-  size?: 'compact' | 'regular' | 'wide' | 'workspace' | 'tall';
+  size?: 'compact' | 'regular' | 'workspace' | 'tall';
   isBusy?: boolean;
   closeOnBackdrop?: boolean;
   onSubmit?: FormEventHandler<HTMLFormElement>;

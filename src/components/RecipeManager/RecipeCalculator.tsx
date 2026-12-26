@@ -9,6 +9,7 @@ import SaveButton from '@/components/SaveButton';
 import toast from 'react-hot-toast';
 import FadeSwap from '@/components/ui/FadeSwap';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import { formatCookingTime } from '@/lib/recipes';
 
 interface RecipeCalculatorProps {
   recipe: Recipe;
@@ -52,6 +53,8 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
   const currentRefIngredient = useMemo(() => 
     recipe.ingredients.find(i => i.id === refIngredientId), 
   [recipe.ingredients, refIngredientId]);
+
+  const cookingTimeLabel = formatCookingTime(recipe.cookingTime);
 
   // 輸入失效時不沿用上一組換算結果，確保顯示、另存與匯出屬於同一次輸入。
   const hasValidScale = Number.isFinite(scale) && scale > 0 && Number.isFinite(customServings) && customServings > 0
@@ -171,8 +174,8 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
             <span>📊 目標份數: <strong>{customServings} 人份</strong></span>
             <span>🔢 縮放倍率: <strong>{formatScale(scale)}x</strong></span>
             <span>📋 基準份數: {recipe.baseServings} 人份</span>
-            {recipe.cookingTime && (
-              <span style={{ color: '#ea580c' }}>⏱️ 烹飪時間: <strong>{recipe.cookingTime.value}{recipe.cookingTime.unit} {recipe.cookingTime.minutes}分鐘</strong></span>
+            {cookingTimeLabel && (
+              <span style={{ color: '#ea580c' }}>⏱️ 烹飪設定: <strong>{cookingTimeLabel}</strong></span>
             )}
           </div>
           {recipe.description && (
@@ -251,7 +254,7 @@ export default function RecipeCalculator({ recipe, onClose, onDelete, onAdd, onE
             <p id="scale-feedback" className="rounded-xl bg-[#dcd0c2]/30 p-4 text-sm leading-7" aria-live="polite"><FadeSwap as="span" swapKey={hasValidScale ? 'scale' : 'invalid'}>{hasValidScale
               ? <>製作 <AnimatedNumber value={customServings} format={formatAmount} /> 人份 · 原食譜的 <AnimatedNumber value={scale} format={formatScale} /> 倍</>
               : '請輸入大於 0 的重量，並確認原食材用量大於 0。'}</FadeSwap></p>
-            {recipe.cookingTime && <p className="text-sm leading-7 text-[#5f6368]">烹飪設定：{recipe.cookingTime.value}{recipe.cookingTime.unit}／{recipe.cookingTime.minutes} 分鐘</p>}
+            {cookingTimeLabel && <p className="text-sm leading-7 text-[#5f6368]">烹飪設定：{cookingTimeLabel}</p>}
             {recipe.description && <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#5f6368]">{recipe.description}</p>}
           </div>
           <section className="min-w-0 space-y-3" aria-labelledby="calculator-ingredients">

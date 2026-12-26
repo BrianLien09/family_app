@@ -38,17 +38,20 @@ export interface RecipeIngredient {
   unit: string;
 }
 
+/** 溫度與時間各自選填，沒填的那項是 null（Firestore 不接受 undefined） */
+export interface CookingTime {
+  value: number | null;
+  unit: string;
+  minutes: number | null;
+}
+
 export interface Recipe {
   id: string;
   title: string;
   description?: string;
   baseServings: number; 
   ingredients: RecipeIngredient[];
-  cookingTime?: {
-    value: number;
-    unit: string;
-    minutes: number;
-  } | null;
+  cookingTime?: CookingTime | null;
 }
 
 // 家庭成員定義（順序即為顯示順序）

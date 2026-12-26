@@ -48,6 +48,7 @@ function createForm(path, props, extraModules = {}) {
     '@/components/ui/PickerTrigger': { __esModule: true, default: 'PickerTrigger' },
     '@/hooks/useRevealOnOpen': { useRevealOnOpen() {} },
     '@/components/ui/TimeRangePicker': { __esModule: true, default: 'TimeRangePicker' },
+    '@/lib/recipes': { formatCookingTime: () => '' },
     '@/lib/categoryColors': { createCategoryColorMap: () => new Map() },
     '@/components/ui/PickerStage': { __esModule: true, default: 'PickerStage' },
     '@/components/ui/CategoryPicker': { __esModule: true, default: 'CategoryPicker', CATEGORY_TILE_CLASS: '' },
@@ -247,4 +248,37 @@ test('編輯時整年的保固還原成年數，其他日期維持自選', () =>
   assert.equal(open('2031-10-23'), '5');
   assert.equal(open('2031-10-24'), '2031-10-24');
   assert.equal(open(null), '');
+});
+
+test('食譜食材可輸入 0 開頭的小數，空白列不會存進去', async () => {
+  let saved;
+  const render = createForm('../src/components/RecipeManager/AddRecipeModal.tsx', {
+    isOpen: true, onClose() {}, onSubmit: async value => { saved = value; return true; },
+    initialData: { id: 'bread', title: '麵包', baseServings: 2, ingredients: [{ id: 'yeast', name: '酵母', amount: 3, unit: 'g' }], cookingTime: { value: 180, unit: '度', minutes: 30 } },
+  });
+  const amount = () => find(render(), node => node.props['aria-label'] === '第 1 項食材數量');
+  amount().props.onChange({ target: { value: '0.0' } });
+  assert.equal(amount().props.value, '0.0');
+  amount().props.onChange({ target: { value: '0.05' } });
+
+  find(render(), node => node.type === 'button' && [node.props.children].flat().includes('新增食材')).props.onClick();
+  assert.ok(find(render(), node => node.props['aria-label'] === '第 2 項食材名稱'));
+  await render().props.onSubmit({ preventDefault() {} });
+  assert.equal(saved.id, 'bread');
+  assert.equal(saved.baseServings, 2);
+  assert.equal(saved.ingredients.length, 1);
+  assert.equal(saved.ingredients[0].amount, 0.05);
+  assert.equal(saved.cookingTime.minutes, 30);
+});
+
+test('溫度與時間只填一項也會存檔，兩項都空白才算沒有設定', async () => {
+  for (const [value, minutes] of [[null, 30], [180, null], [180, 30], [null, null]]) {
+    let saved;
+    const render = createForm('../src/components/RecipeManager/AddRecipeModal.tsx', {
+      isOpen: true, onClose() {}, onSubmit: async recipe => { saved = recipe; return true; },
+      initialData: { id: 'bread', title: '麵包', baseServings: 1, ingredients: [{ id: 'flour', name: '麵粉', amount: 1, unit: 'g' }], cookingTime: { value, unit: '度', minutes } },
+    });
+    await render().props.onSubmit({ preventDefault() {} });
+    assert.equal(JSON.stringify(saved.cookingTime), JSON.stringify(value === null && minutes === null ? null : { value, unit: '度', minutes }));
+  }
 });

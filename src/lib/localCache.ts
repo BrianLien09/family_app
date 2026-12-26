@@ -8,6 +8,7 @@
 const LEGACY_KEY_PATTERNS: readonly RegExp[] = [
   /^family-(dates|recipes)$/,
   /^restock_cache_v1_/,
+  /^purchase_cache_(?!v3_)/,
   /^schedule_cache_(?!v2_)/,
   /^category_time_presets_cache$/,
   /^user_custom_categories$/,

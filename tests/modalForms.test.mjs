@@ -22,12 +22,15 @@ function createForm(path, props, extraModules = {}) {
     react,
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'fragment' },
     '@/types': { EXPENSE_CATEGORIES: ['餐費'], INCOME_CATEGORIES: ['薪水', '獎金'], FAMILY_MEMBERS: ['共同'], MEMBER_COLORS: { 共同: '#c084fc' } },
-    '@/lib/date': { getTodayDateString: () => '2026-10-23' },
+    '@/lib/date': { getTodayDateString: () => '2026-10-23', addYearsToDateString: (value, years) => `${Number(value.slice(0, 4)) + years}${value.slice(4)}` },
     '@/hooks/useFormSubmission': { useFormSubmission: onClose => ({ isSubmitting: false, close: onClose, submit: save => save() }) },
     '@/components/Modal': { __esModule: true, default: 'Modal', ModalActions: 'ModalActions' },
     '@/components/SaveButton': { __esModule: true, default: 'SaveButton' },
-    '@/components/PurchaseManager/PurchaseChoiceField': { __esModule: true, default: 'PurchaseChoiceField' },
-    '@/lib/purchases': { PHONE_MEMORY: ['8GB'], PHONE_STORAGE: ['256GB'], PURCHASE_PLATFORMS: ['門市'] },
+    '@/components/PurchaseManager/PurchaseSelectField': { __esModule: true, default: 'PurchaseSelectField' },
+    '@/components/PurchaseManager/PurchaseCategoryIcon': { __esModule: true, default: 'PurchaseCategoryIcon' },
+    '@/components/ui/FieldTile': { __esModule: true, default: 'FieldTile', FIELD_INPUT_CLASS: '' },
+    '@/components/ui/Select': { __esModule: true, default: 'Select' },
+    '@/lib/purchases': { PHONE_CATEGORY: '手機', WARRANTY_YEARS: [1, 2, 5, 10], MAX_QUANTITY: 999, MAX_SPEC_LENGTH: 120, PHONE_MEMORY: ['8GB'], PHONE_STORAGE: ['256GB'], PURCHASE_PLATFORMS: ['門市'] },
     'lucide-react': {},
     'clsx': { __esModule: true, default: (...values) => values.filter(Boolean).join(' ') },
     'react-hot-toast': { __esModule: true, default: { error() {} } },
@@ -121,27 +124,99 @@ test('反推重量失效後不會另存上一組結果', async () => {
   assert.equal(saves, 0);
 });
 
-test('人民幣價格按需展開，空白選填不影響台幣儲存', async () => {
+const selectCategory = (render, name) => find(render(), node => node.props?.label === name && node.props.onSelect).props.onSelect();
+const purchaseModal = '../src/components/PurchaseManager/PurchaseModal.tsx';
+const cnyInput = render => find(render(), node => node.type === 'input' && node.props['aria-label'] === '人民幣金額');
+const selectField = (render, label) => find(render(), node => node.type === 'PurchaseSelectField' && node.props.label === label);
+
+test('人民幣只在手機分類出現，空白選填不影響台幣儲存', async () => {
   let saved;
-  const render = createForm('../src/components/PurchaseManager/PurchaseModal.tsx', { item: null, categories: ['手機'], onClose() {}, onSave: async value => { saved = value; return true; } });
-  const cnyInput = () => find(render(), node => node.type === 'input' && node.props.placeholder === '人民幣金額');
-  assert.equal(cnyInput(), undefined);
-  find(render(), node => node.type === 'button' && node.props['aria-expanded'] === false).props.onClick();
-  assert.ok(cnyInput());
-  assert.equal(Boolean(cnyInput().props.required), false);
+  const render = createForm(purchaseModal, { item: null, categories: ['手機'], onClose() {}, onSave: async value => { saved = value; return true; } });
+  assert.equal(cnyInput(render), undefined);
+  selectCategory(render, '手機');
+  assert.ok(cnyInput(render));
+  assert.equal(Boolean(cnyInput(render).props.required), false);
   find(render(), node => node.type === 'input' && node.props.placeholder === '台幣金額').props.onChange({ target: { value: '500' } });
   await render().props.onSubmit({ preventDefault() {} });
   assert.equal(saved.price, 500);
   assert.equal(saved.priceCny, null);
 });
 
-test('編輯人民幣零元紀錄直接展開，移除後不會提交隱藏價格', async () => {
+test('編輯非手機的人民幣零元紀錄仍顯示金額，清空後存成未填', async () => {
   let saved;
-  const render = createForm('../src/components/PurchaseManager/PurchaseModal.tsx', { item: { name: '手機', category: '手機', price: 100, priceCny: 0, beneficiary: '共同', purchaser: '共同', date: '2026-10-23', platform: '門市' }, categories: ['手機'], onClose() {}, onSave: async value => { saved = value; return true; } });
-  const input = find(render(), node => node.type === 'input' && node.props.placeholder === '人民幣金額');
-  assert.equal(input.props.value, '0');
-  find(render(), node => node.type === 'button' && node.props['aria-label'] === '移除人民幣價格').props.onClick();
-  assert.equal(find(render(), node => node.type === 'input' && node.props.placeholder === '人民幣金額'), undefined);
+  const render = createForm(purchaseModal, { item: { name: '鍋子', category: '烹飪用品', price: 100, priceCny: 0, beneficiary: '共同', purchaser: '共同', date: '2026-10-23', platform: '門市' }, categories: ['烹飪用品'], onClose() {}, onSave: async value => { saved = value; return true; } });
+  assert.equal(cnyInput(render).props.value, '0');
+  cnyInput(render).props.onChange({ target: { value: '' } });
+  assert.ok(cnyInput(render));
   await render().props.onSubmit({ preventDefault() {} });
   assert.equal(saved.priceCny, null);
+});
+
+test('未選分類不會送出，選了之後以一般物品儲存且不帶手機預設規格', async () => {
+  const saved = [];
+  const render = createForm('../src/components/PurchaseManager/PurchaseModal.tsx', { item: null, categories: ['寢具', '手機'], onClose() {}, onSave: async value => { saved.push(value); return true; } });
+  const categoryError = () => find(render(), node => node.props?.role === 'alert');
+  await render().props.onSubmit({ preventDefault() {} });
+  assert.equal(saved.length, 0);
+  assert.ok(categoryError());
+
+  selectCategory(render, '寢具');
+  assert.equal(categoryError(), undefined);
+  assert.equal(cnyInput(render), undefined);
+  await render().props.onSubmit({ preventDefault() {} });
+  const [record] = saved;
+  assert.equal(record.category, '寢具');
+  assert.equal(record.platform, '');
+  assert.equal(record.quantity, 1);
+  assert.equal(record.warrantyUntil, null);
+  assert.equal(record.memory, null);
+  assert.equal(record.storage, null);
+});
+
+test('切換分類時保留已填的人民幣金額，空白欄位則收起', async () => {
+  let saved;
+  const render = createForm(purchaseModal, { item: null, categories: ['寢具', '手機'], onClose() {}, onSave: async value => { saved = value; return true; } });
+  selectCategory(render, '手機');
+  selectCategory(render, '寢具');
+  assert.equal(cnyInput(render), undefined);
+
+  selectCategory(render, '手機');
+  cnyInput(render).props.onChange({ target: { value: '88' } });
+  selectCategory(render, '寢具');
+  assert.equal(cnyInput(render).props.value, '88');
+  // 清空重打時欄位不能突然消失
+  cnyInput(render).props.onChange({ target: { value: '' } });
+  assert.ok(cnyInput(render));
+  cnyInput(render).props.onChange({ target: { value: '99' } });
+  await render().props.onSubmit({ preventDefault() {} });
+  assert.equal(saved.priceCny, 99);
+});
+
+test('用年數選的保固會隨購買日期重算，自選日期不變', async () => {
+  let saved;
+  const render = createForm(purchaseModal, { item: null, categories: ['寢具'], onClose() {}, onSave: async value => { saved = value; return true; } });
+  const changeDate = value => find(render(), node => node.type === 'input' && node.props.type === 'date').props.onChange({ target: { value } });
+  const save = () => render().props.onSubmit({ preventDefault() {} });
+  selectCategory(render, '寢具');
+  selectField(render, '保固').props.onChange('10');
+  await save();
+  assert.equal(saved.warrantyUntil, '2036-10-23');
+  // 鍵盤逐段輸入日期時會短暫變空，選好的年數不能因此失效
+  changeDate('');
+  changeDate('2026-11-01');
+  await save();
+  assert.equal(saved.warrantyUntil, '2036-11-01');
+
+  selectField(render, '保固').props.onChange('2030-01-01');
+  changeDate('2026-11-02');
+  await save();
+  assert.equal(saved.warrantyUntil, '2030-01-01');
+});
+
+test('編輯時整年的保固還原成年數，其他日期維持自選', () => {
+  const item = { name: '床墊', category: '寢具', price: 100, priceCny: null, beneficiary: '共同', purchaser: '共同', date: '2026-10-23', platform: '', spec: '', quantity: 1, note: '' };
+  const open = warrantyUntil => selectField(createForm(purchaseModal, { item: { ...item, warrantyUntil }, categories: ['寢具'], onClose() {}, onSave: async () => true }), '保固').props.value;
+  assert.equal(open('2031-10-23'), '5');
+  assert.equal(open('2031-10-24'), '2031-10-24');
+  assert.equal(open(null), '');
 });

@@ -35,8 +35,9 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 - `next.config.ts` 使用 `output: "export"` 與 `basePath: "/family_app"`，沒有 Next.js server runtime。`NEXT_PUBLIC_FIREBASE_*` 設定放在本機 `.env.local` 或 GitHub Actions；完整變數清單見 `README.md`。
 - PWA 由 `@ducanh2912/next-pwa` 建置，開發模式停用；驗證 Service Worker 請執行 production build。`public/sw.js` 與 `public/workbox-*.js` 為產生檔，不要手動修改。
 - 每日行程 LINE 提醒已移出本儲存庫，改由個人通知中樞 notify-hub（`02_Tools/notify-hub`）的 `family-line` 任務執行：台灣時間 22:00，週一至週六提醒隔日行程、週日提醒下週總覽；沒有行程也會發送並附隨機小叮嚀（行程與叮嚀必須合成同一則訊息，LINE 以收件人數計費）；以 Firestore REST 讀取 `schedules`。修改 `schedules` 的欄位結構時，要同步更新 notify-hub 的 `src/jobs/family-line/`，否則提醒會讀不到資料。
-- `Immersive Mode`（`useImmersiveMode`）：Modal 開啟時鎖定 body 捲動，手機寬度（< 768px）另外隱藏 Navbar 與底部分頁列，桌面保留並由遮罩壓暗；卸載時還原。
+- `Immersive Mode`（`useImmersiveMode`）：Modal 開啟時鎖定 body 捲動，手機寬度（< 768px）另外隱藏 Navbar 與底部分頁列，桌面保留並由遮罩壓暗；卸載時還原。鎖定時以 `--scrollbar-gap` 補回桌面捲軸寬度，新增 fixed 靠右的元件要一併扣掉，否則開彈窗時會位移。
 
+- 外框尺寸集中在 `globals.css` 的 `:root`：`--app-bar-space`（導覽列高度＋上方安全區）、`--tab-bar-gap`、`--floating-bottom`、`--page-bottom`，不要在元件寫死 70px 或 `env(safe-area-inset-*)`。安全區依賴 `layout.tsx` 的 `viewportFit: "cover"`，不可移除。
 - 手機導覽使用底部液態玻璃分頁列 `MobileTabBar`，桌面使用 `Navbar`，兩者共用 `src/lib/navItems.ts`。固定在畫面底部的元件要以 `--floating-bottom`（`globals.css`）定位，才不會被分頁列蓋住。
 
 ## 程式碼規範
@@ -59,6 +60,12 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 
 **共用元件（`src/components/ui/`）**：`Button`、`IconButton`（必填 `aria-label`）、`Chip`、`SearchInput`、`SelectCheckbox`、`BatchToolbar`、`EmptyState`、`PageShell`／`PageHeader`、`LoadingGate`。新增畫面先找可覆用的元件，不要每頁手刻按鈕、篩選膠囊或空狀態。載入畫面優先使用 `CapybaraLoader`（經 `LoadingGate`）。
 
+**手機版面**
+- 以 CSS 斷點（`max-md:`／`md:`）切換手機與桌面，不用 JS 判斷寬度，避免首次載入閃過桌面版。
+- 手機導覽列顯示頁名，`PageHeader` 的標題在手機只留給螢幕閱讀器；篩選膠囊用 `ChipRow` 單行滑動；統計圖表用 `MobileFold` 預設收合。
+- 清單每列的編輯／刪除在手機收進 `ActionSheet`（點整列開啟），桌面維持圖示按鈕。
+- hover 樣式只在支援滑鼠的裝置生效（`tailwind.config.ts` 的 `hoverOnlyWhenSupported`），手機的按壓回饋用 `active:`。
+
 **樣式寫法**：Tailwind 優先，用 `clsx` 組合條件 class；只過渡需要的屬性（`transition-colors` 等），不使用 `transition-all`；不新增元件專屬 CSS 檔（`CapybaraLoader.module.css` 為既有例外）。
 
 **動畫（`motion`）**
@@ -73,11 +80,13 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 
 ## 彈窗與表單注意事項
 
-- 所有模態視窗使用 `src/components/Modal.tsx`，沿用 `useModalViewport` 與 `useImmersiveMode`；手機先聚焦容器，避免開啟即叫出鍵盤。
+- 所有模態視窗使用 `src/components/Modal.tsx`，沿用 `useModalViewport` 與 `useImmersiveMode`；手機除了 `compact`（確認對話框）置中，其餘尺寸都是底部抽屜，可拖曳標題列（`useSheetDrag`）或按 Android 返回鍵（`useBackToClose`）關閉；手機先聚焦容器，避免開啟即叫出鍵盤。
 - 彈窗操作列必須放在同一個 `<form>` 內並使用 `type="submit"`，否則會繞過原生必填驗證。
 - 主表單內的自訂分類／子分類有各自的儲存範圍：子分類名稱按 Enter 必須阻止外層表單送出，中文輸入法組字中（`isComposing`）不得誤觸發。
 - 食材反推不可把份數四捨五入後儲存（1 份／1000g 反推 1g 應保留 0.001 份）；儲存前檢查正數與有限值，無效輸入時不得保留舊結果或允許另存、匯出。
 - 收入分類選單的值直接提交，不被固定字串覆蓋；舊紀錄的既有分類編輯時仍要能顯示。
+- 購買紀錄表單：分類不預選；人民幣與記憶體／儲存空間只在分類為「手機」時出現，但已填的人民幣金額切換分類後仍要顯示，不可默默清掉。以手機一個畫面填完為準：短欄位並排；桌面左欄選分類、右欄分組填寫，多出的高度只給備註，不要放大全部欄位；欄位用 `FieldTile`（標籤在框內）、選單用自訂的 `Select`／`PurchaseSelectField`，不要改回原生 `<select>`、整排按鈕或把常用欄位收合。
+- `useSharedCollection` 讀快取時不經過 `deserialize`，資料型別增減欄位時要升級該集合的 `cachePrefix` 版本，並在 `localCache.ts` 登記舊鍵。
 - `Add*Modal`、`PurchaseModal` 的測試（`tests/modalForms.test.mjs`、`tests/addDateModal.test.mjs`）以固定模組清單模擬依賴，這些檔案不要新增未列在測試模擬清單中的 import，否則會出現 `Unexpected import`；需要新依賴時同步在 `modalForms.test.mjs` 的 `modules` 加上模擬（動效元件以字串型別模擬即可）。
 
 ## 開發環境注意事項

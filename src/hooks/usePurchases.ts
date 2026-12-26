@@ -4,10 +4,11 @@ import toast from 'react-hot-toast';
 import { useSharedCollection } from '@/hooks/useSharedCollection';
 import { loadFirestore } from '@/lib/firestore';
 import { ensureSignedIn } from '@/lib/session';
-import { deserializePurchase, isPurchaseInput, PHONE_MEMORY, PHONE_STORAGE, PURCHASE_CATEGORIES, PURCHASE_PLATFORMS, PurchaseInput } from '@/lib/purchases';
+import { deserializePurchase, isPurchaseInput, PHONE_CATEGORY, PHONE_MEMORY, PHONE_STORAGE, PURCHASE_CATEGORIES, PURCHASE_PLATFORMS, PurchaseInput } from '@/lib/purchases';
 
+// 快取讀出來不會再經過 deserialize，PurchaseItem 欄位有增減時要一起升版
 const purchaseOptions = {
-  collectionName: 'purchases', cachePrefix: 'purchase_cache_v2_', orderField: 'date',
+  collectionName: 'purchases', cachePrefix: 'purchase_cache_v3_', orderField: 'date',
   orderDirection: 'desc' as const, deserialize: deserializePurchase,
 };
 const categoryOptions = {
@@ -28,12 +29,12 @@ export function usePurchases() {
 
   const savePurchase = async (data: PurchaseInput, id?: string): Promise<boolean> => {
     if (!(await ensureSignedIn())) { toast.error('請先登入才能儲存購買紀錄'); return false; }
-    if (!isPurchaseInput(data)) { toast.error('請確認必填欄位，並填入至少一種幣別的有效金額'); return false; }
+    if (!isPurchaseInput(data)) { toast.error('請確認品名、分類、日期與金額；數量須為 1～999 的整數，保固到期日不可早於購買日期'); return false; }
     try {
       const { db, collection, doc, serverTimestamp, writeBatch } = await loadFirestore();
       const batch = writeBatch(db);
       const reference = id ? doc(db, 'purchases', id) : doc(collection(db, 'purchases'));
-      const payload = { ...data, memory: data.category === '手機' ? data.memory : null, storage: data.category === '手機' ? data.storage : null, updatedAt: serverTimestamp() };
+      const payload = { ...data, memory: data.category === PHONE_CATEGORY ? data.memory : null, storage: data.category === PHONE_CATEGORY ? data.storage : null, updatedAt: serverTimestamp() };
       if (id) batch.update(reference, payload);
       else batch.set(reference, { ...payload, createdAt: serverTimestamp() });
       // 分類與紀錄一起提交，避免只存到其中一項。

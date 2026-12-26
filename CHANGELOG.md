@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/BrianLien09/family_app/compare/v0.3.1...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* **purchases:** 重構購買紀錄支援各類家庭添購 ([3f22513](https://github.com/BrianLien09/family_app/commit/3f225130896e0b2c8a4413e4cebbcd909f18df22))
+* **schedule:** 重新設計新增行程彈窗 ([6905646](https://github.com/BrianLien09/family_app/commit/69056464d5a43bd20a68ea77747d014ef54d3dc4))
+* **ui:** 調整手機版面與底部抽屜操作 ([c730551](https://github.com/BrianLien09/family_app/commit/c7305512e78de7b107292d425ce12ec7664b4362))
+
+
+### Bug Fixes
+
+* **modal:** 修正開啟彈窗時頁面右移 ([d466805](https://github.com/BrianLien09/family_app/commit/d466805edac18708a4bce256353b59a0b1bfa450))
+* **pwa:** 修正手機底部手勢列顏色 ([9b73211](https://github.com/BrianLien09/family_app/commit/9b7321135929b957997da8a8c7a5b8380588722d))
+
 ## [0.3.1](https://github.com/BrianLien09/family_app/compare/v0.3.0...v0.3.1) (2026-12-24)
 
 

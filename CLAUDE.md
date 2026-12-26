@@ -98,7 +98,7 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 ## CI 與版本流程
 
 - `.github/workflows/deploy.yml` 在 `main` 推送後建置 `out/` 並部署 GitHub Pages（Node.js 20，Firebase 公開設定由 GitHub Secrets 注入）。
-- `.github/workflows/release-please.yml` 依 `main` 的 Conventional Commit 建立版本更新 PR；`feat`、`fix` 與 `BREAKING CHANGE` 會影響版本號。
+- `.github/workflows/release-please.yml` 依 `main` 的 Conventional Commit 建立版本更新 PR；`feat`、`fix` 與 `BREAKING CHANGE` 會影響版本號。它在部署成功後才執行，並自動合併版本 PR、建立 GitHub Release；因此每次發版後遠端 `main` 會多一個版本 commit，下次推送前先 `git pull --rebase`。改 `deploy.yml` 的 `name` 時要同步更新它的 `workflow_run`。
 
 ## Git Commit
 

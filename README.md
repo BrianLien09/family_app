@@ -61,7 +61,7 @@
 
 ## 版本管理
 
-版本從 `0.1.0` 開始。首次執行會從初始 commit 彙整既有功能，建立第一個版本更新 PR；之後推送 Conventional Commit 到 `main`，Release Please 會依提交內容建立版本更新 PR：`feat` 升次版、`fix` 升修訂版，`BREAKING CHANGE` 升主版。合併版本 PR 後，會更新 `package.json`、`package-lock.json` 與 `CHANGELOG.md`，並建立 `vX.Y.Z` GitHub Release。
+版本從 `0.1.0` 開始。首次執行會從初始 commit 彙整既有功能，建立第一個版本更新 PR；之後推送 Conventional Commit 到 `main`，Release Please 會依提交內容建立版本更新 PR：`feat` 升次版、`fix` 升修訂版，`BREAKING CHANGE` 升主版。網站部署成功後會自動合併版本 PR，更新 `package.json`、`package-lock.json` 與 `CHANGELOG.md`，並建立 `vX.Y.Z` GitHub Release。
 
 ## 技術架構
 

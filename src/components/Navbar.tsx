@@ -19,6 +19,8 @@ const brandFont = Caveat({ subsets: ['latin'], weight: ['700'] });
 export default function Navbar() {
   const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(true);
+  // 首頁顯示品牌字，其他頁在手機改顯示頁名，頁面內就不必再放一次大標題
+  const pageTitle = pathname === '/' ? undefined : NAV_ITEMS.find((item) => item.href === pathname)?.name;
 
   // 滾動偵測，加上 rAF 節流
   // 為何用 rAF：手機快速滾動時 scroll 事件可能 1 秒上百次，逐次 setState 會造成不必要的 re-render；
@@ -49,11 +51,11 @@ export default function Navbar() {
       // 隱藏時只做 transform 位移，不觸發重新排版
       animate={{ y: isVisible ? 0 : '-100%' }}
       transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-      className="fixed top-0 left-0 z-[40] w-full border-b border-dashed border-[#dcd0c2] bg-[#e6e2d8]/95 backdrop-blur-md"
+      className="fixed top-0 left-0 z-[40] w-full border-b border-dashed border-[#dcd0c2] bg-[#e6e2d8]/95 pt-[var(--safe-top)] backdrop-blur-md"
     >
-      <div className="mx-auto flex h-[70px] w-full max-w-[80rem] items-center justify-between px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-[var(--app-bar-height)] w-full max-w-[80rem] items-center justify-between px-4 sm:px-8 lg:px-12">
         {/* Logo Section */}
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 md:gap-3">
           {/* 使用與 PWA／favicon 相同的網站圖標，維持品牌一致 */}
           <Image
             src={siteIcon}
@@ -61,11 +63,22 @@ export default function Navbar() {
             width={36}
             height={36}
             priority
-            className="h-9 w-9 shrink-0 rounded-xl"
+            className="h-8 w-8 shrink-0 rounded-xl md:h-9 md:w-9"
           />
-          <span className={clsx(brandFont.className, 'text-3xl font-bold leading-none text-[#3d3a36]')}>
+          <span
+            className={clsx(
+              brandFont.className,
+              // 直式平板的選單會佔滿整列，品牌字放不下，只留圖標
+              'whitespace-nowrap text-[1.7rem] md:max-lg:hidden font-bold leading-none text-[#3d3a36] md:text-3xl',
+              pageTitle && 'max-md:hidden',
+            )}
+          >
             Family Hub
           </span>
+          {/* 頁面本身已有 h1，這裡只給視覺使用，避免重複朗讀 */}
+          {pageTitle && (
+            <span aria-hidden="true" className="text-lg font-bold text-[#3d3a36] md:hidden">{pageTitle}</span>
+          )}
         </Link>
 
         {/* Desktop Nav + Login */}

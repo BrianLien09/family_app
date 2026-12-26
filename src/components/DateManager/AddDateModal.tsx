@@ -206,7 +206,7 @@ export default function AddDateModal({
               type="button"
               onClick={() => setShowSubCatManager(v => !v)}
               className={clsx(
-                'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors duration-fast ease-out-expo',
+                'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 md:min-h-9 text-xs font-bold transition-colors duration-fast ease-out-expo',
                 showSubCatManager
                   ? 'bg-[#5f7186] text-[#f0ece1]'
                   : 'text-[#5f7186] hover:bg-[#5f7186]/10'

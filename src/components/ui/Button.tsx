@@ -21,9 +21,9 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
   ghost: 'text-[#3d3a36] hover:bg-[#dcd0c2]/40 hover:text-[#b87e6b]',
 };
 
-// md 維持 44px 的觸控高度；sm 用於工具列等密集區域，仍保有 36px
+// md 維持 44px 的觸控高度；sm 用於工具列等密集區域，桌面 36px、手機仍維持 44px
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  sm: 'min-h-9 gap-1.5 rounded-lg px-3 py-1.5 text-xs',
+  sm: 'min-h-11 md:min-h-9 gap-1.5 rounded-lg px-3 py-1.5 text-xs',
   md: 'min-h-11 gap-2 rounded-xl px-4 py-2.5 text-sm',
 };
 

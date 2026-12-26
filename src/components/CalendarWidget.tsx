@@ -408,9 +408,9 @@ export default function CalendarWidget({
   );
 
   return (
-    <div className="glass-card p-4 md:px-5 md:py-4 select-none h-full flex flex-col">
+    <div className="glass-card p-3 md:px-5 md:py-4 select-none h-full flex flex-col">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 mb-1 shrink-0 md:gap-3 md:mb-3">
         <div className="flex items-center gap-1">
           {/* 標題與下方格子同方向滑動，避免文字瞬間換字、格子卻還在滑的節奏落差 */}
           <h2 className="relative overflow-hidden text-lg md:text-2xl font-bold text-[#3d3a36] tracking-wide whitespace-nowrap" aria-live="polite">
@@ -429,19 +429,19 @@ export default function CalendarWidget({
             </AnimatePresence>
           </h2>
           {onRefresh && (
-            <IconButton aria-label="重新整理資料" onClick={onRefresh} disabled={isRefreshing}>
+            <IconButton aria-label="重新整理資料" onClick={onRefresh} disabled={isRefreshing} className="max-md:hidden">
               <RotateCw size={18} className={clsx(isRefreshing && 'motion-safe:animate-spin')} />
             </IconButton>
           )}
         </div>
 
         <div className="flex items-center gap-1 flex-wrap">
-          <Button variant="primary" size="sm" onClick={() => handleExport(true)} disabled={isExporting} className="mr-1">
+          <Button variant="primary" size="sm" onClick={() => handleExport(true)} disabled={isExporting} className="mr-1 max-md:hidden">
             <Copy size={16} aria-hidden="true" /><FadeSwap as="span" swapKey={isExporting ? 'exporting' : 'idle'}>{isExporting ? '產生圖片中…' : '複製圖片'}</FadeSwap>
           </Button>
-          <IconButton aria-label="下載月曆圖片" onClick={() => handleExport(false)} disabled={isExporting}><Download size={18} /></IconButton>
+          <IconButton aria-label="下載月曆圖片" onClick={() => handleExport(false)} disabled={isExporting} className="max-md:hidden"><Download size={18} /></IconButton>
           <Button size="sm" variant="soft" onClick={goToToday} disabled={isViewingToday} className="ml-1">
-            <CalendarCheck size={14} aria-hidden="true" />今天
+            <CalendarCheck size={14} aria-hidden="true" className="max-[359px]:hidden" />今天
           </Button>
           <IconButton aria-label="上個月" onClick={prevMonth}><ChevronLeft size={20} /></IconButton>
           <IconButton aria-label="下個月" onClick={nextMonth}><ChevronRight size={20} /></IconButton>
@@ -471,6 +471,19 @@ export default function CalendarWidget({
             </m.div>
           )}
           </AnimatePresence>
+
+          {/* 手機的標題列只留換月，重新整理與匯出收到這裡，整組工具才不會佔掉四行 */}
+          {!batchMode && (
+            <div className="flex items-center md:hidden">
+              {onRefresh && (
+                <IconButton aria-label="重新整理資料" onClick={onRefresh} disabled={isRefreshing}>
+                  <RotateCw size={18} className={clsx(isRefreshing && 'motion-safe:animate-spin')} />
+                </IconButton>
+              )}
+              <IconButton aria-label="複製月曆圖片" onClick={() => handleExport(true)} disabled={isExporting}><Copy size={18} /></IconButton>
+              <IconButton aria-label="下載月曆圖片" onClick={() => handleExport(false)} disabled={isExporting}><Download size={18} /></IconButton>
+            </div>
+          )}
         </div>
       )}
 
@@ -561,7 +574,7 @@ export default function CalendarWidget({
          )}
          </div>
 
-         <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
+         <div className="flex-1 overflow-y-auto custom-scrollbar md:pr-1">
             {/* 有行程↔無行程交叉淡入；同為有行程的日期切換時，由 DateCard 自身的進出場處理 */}
             <FadeSwap swapKey={selectedDayEvents.length > 0 ? 'list' : 'empty'} className="relative h-full space-y-3">
             {selectedDayEvents.length > 0 ? (

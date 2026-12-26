@@ -21,6 +21,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // 沒有 cover 時 env(safe-area-inset-*) 一律是 0，瀏海與手勢列的留白都不會生效
+  viewportFit: "cover",
+  // Android 鍵盤跳出時縮小版面，抽屜裡的輸入框才不會被蓋住
+  interactiveWidget: "resizes-content",
   // 改為大地色系暖米背景，與 Woven & Weft UI 設計語言一致
   themeColor: "#e6e2d8",
 };
@@ -36,7 +42,7 @@ export default function RootLayout({
       <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossOrigin="anonymous" />
       <link rel="preconnect" href="https://firestore.googleapis.com" crossOrigin="anonymous" />
 
-      <body className={`${outfit.className} pb-24 antialiased selection:bg-orange-200 selection:text-orange-900`}>
+      <body className={`${outfit.className} antialiased selection:bg-orange-200 selection:text-orange-900`}>
         <MotionProvider>
           <main className="min-h-screen relative z-10">
             {children}

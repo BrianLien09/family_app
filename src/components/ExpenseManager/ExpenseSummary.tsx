@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import clsx from 'clsx';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import FadeSwap from '@/components/ui/FadeSwap';
+import MobileFold from '@/components/ui/MobileFold';
 import type { PieDatum, TrendDatum } from './ExpenseCharts';
 
 // 圖表套件比帳本頁其他程式碼加起來還大，改成內容顯示後才載入；卡片高度固定，補上時版面不會跳動
@@ -95,25 +96,25 @@ export default function ExpenseSummary({ expenses, selectedMember }: ExpenseSumm
   }, [expenses]);
 
   return (
-    <div className="space-y-6 mb-8">
-      {/* 數字卡片 */}
-      <div className="grid grid-cols-3 gap-4">
+    <div className="space-y-3 mb-5 md:space-y-6 md:mb-8">
+      {/* 數字卡片：手機以結餘為主角獨佔一行，收入與支出並排在下方 */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="glass-card p-3 sm:p-6 flex flex-col justify-center items-center text-center">
-          <span className="text-[10px] sm:text-sm text-[#3d3a36] mb-1">總收入</span>
-          <AnimatedNumber value={totalIncome} format={formatMoney} className="text-sm sm:text-2xl font-bold text-[#5f7186] break-all tabular-nums" />
+          <span className="text-xs sm:text-sm text-[#3d3a36] mb-1">總收入</span>
+          <AnimatedNumber value={totalIncome} format={formatMoney} className="text-lg sm:text-2xl font-bold text-[#5f7186] break-all tabular-nums" />
         </div>
         <div className="glass-card p-3 sm:p-6 flex flex-col justify-center items-center text-center">
-          <span className="text-[10px] sm:text-sm text-[#3d3a36] mb-1">總支出</span>
-          <AnimatedNumber value={totalExpense} format={formatMoney} className="text-sm sm:text-2xl font-bold text-[#b87e6b] break-all tabular-nums" />
+          <span className="text-xs sm:text-sm text-[#3d3a36] mb-1">總支出</span>
+          <AnimatedNumber value={totalExpense} format={formatMoney} className="text-lg sm:text-2xl font-bold text-[#b87e6b] break-all tabular-nums" />
         </div>
-        <div className="glass-card p-3 sm:p-6 flex flex-col justify-center items-center text-center">
-          <span className="text-[10px] sm:text-sm text-[#3d3a36] mb-1">結餘</span>
+        <div className="glass-card order-first col-span-2 p-4 sm:order-none sm:col-span-1 sm:p-6 flex flex-col justify-center items-center text-center">
+          <span className="text-xs sm:text-sm text-[#3d3a36] mb-1">結餘</span>
           {/* 正負翻轉時顏色漸變，與數字補間同步，避免數字還在跑、顏色已先跳過去 */}
           <AnimatedNumber
             value={balance}
             format={formatMoney}
             className={clsx(
-              'text-sm sm:text-2xl font-bold break-all tabular-nums transition-colors duration-slow ease-out-expo',
+              'text-3xl sm:text-2xl font-bold break-all tabular-nums transition-colors duration-slow ease-out-expo',
               balance >= 0 ? 'text-[#5f7186]' : 'text-[#b87e6b]',
             )}
           />
@@ -121,15 +122,16 @@ export default function ExpenseSummary({ expenses, selectedMember }: ExpenseSumm
       </div>
 
       {/* 圖表區 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <MobileFold label="統計圖表">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         {/* 圓餅圖 */}
-        <div className="glass-card p-4 h-[300px] flex flex-col">
+        <div className="glass-card p-4 flex flex-col md:h-[300px]">
           <h3 className="text-sm font-bold text-[#3d3a36] mb-4">
             <FadeSwap as="span" swapKey={selectedMember === '全體' ? 'member' : 'category'}>
               {selectedMember === '全體' ? '各成員支出佔比' : '支出分類分佈'}
             </FadeSwap>
           </h3>
-          <div className="flex-1 relative">
+          <div className="relative h-44 md:h-auto md:flex-1">
             {pieData.length > 0 ? (
               <ExpensePieChart data={pieData} />
             ) : (
@@ -138,10 +140,22 @@ export default function ExpenseSummary({ expenses, selectedMember }: ExpenseSumm
               </div>
             )}
           </div>
+          {/* 手機沒有滑鼠可以停留查看，直接列出名稱與佔比 */}
+          {pieData.length > 0 && (
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs md:hidden">
+              {pieData.map(({ name, value, color }) => (
+                <li key={name} className="flex items-center gap-2">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="min-w-0 flex-1 truncate">{name}</span>
+                  <span className="font-bold tabular-nums">{Math.round(value / totalExpense * 100)}%</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* 折線圖 */}
-        <div className="glass-card p-4 h-[300px] flex flex-col">
+        <div className="glass-card p-4 h-[250px] md:h-[300px] flex flex-col">
           <h3 className="text-sm font-bold text-[#3d3a36] mb-4">每日收支趨勢</h3>
           <div className="flex-1 relative">
             {lineData.length > 0 ? (
@@ -154,6 +168,7 @@ export default function ExpenseSummary({ expenses, selectedMember }: ExpenseSumm
           </div>
         </div>
       </div>
+      </MobileFold>
     </div>
   );
 }

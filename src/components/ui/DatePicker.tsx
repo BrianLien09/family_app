@@ -114,7 +114,7 @@ export default function DatePicker({ label, value, onChange, isOpen, onOpenChang
                   aria-pressed={isActive}
                   onClick={() => handleSelect(option.date)}
                   className={clsx(
-                    'min-h-9 rounded-full border px-3 py-1 text-xs font-bold transition-colors duration-fast ease-out-expo',
+                    'min-h-11 rounded-full md:min-h-9 border px-3 py-1 text-xs font-bold transition-colors duration-fast ease-out-expo',
                     isActive
                       ? 'border-[#5f7186] bg-[#5f7186] text-[#f0ece1]'
                       : 'border-dashed border-[#dcd0c2] bg-[#dcd0c2]/30 text-[#3d3a36] hover:bg-[#dcd0c2]/50',

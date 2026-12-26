@@ -5,15 +5,11 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { m, useIsPresent, useReducedMotionConfig } from 'motion/react';
 import { modalBackdrop, modalFadePanel, modalFloatPanel, modalSheetPanel } from '@/lib/motion';
+import { useBackToClose } from '@/hooks/useBackToClose';
 import { useImmersiveMode } from '@/hooks/useImmersiveMode';
 import { useModalViewport } from '@/hooks/useModalViewport';
+import { useSheetDrag } from '@/hooks/useSheetDrag';
 import SaveButton from '@/components/SaveButton';
-
-type ModalSize = NonNullable<ModalProps['size']>;
-const VIEWPORT_CLASS: Partial<Record<ModalSize, string>> = {
-  compact: 'modal-viewport-compact',
-  sheet: 'modal-viewport-sheet',
-};
 
 interface ModalProps {
   isOpen?: boolean;
@@ -22,8 +18,8 @@ interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   headerActions?: ReactNode;
-  /** sheet：手機貼齊底部、高度隨內容（底部面板），桌面與 regular 相同置中 */
-  size?: 'compact' | 'regular' | 'wide' | 'workspace' | 'sheet';
+  /** 手機除了 compact（確認對話框）維持置中，其餘都是貼齊底部的抽屜；尺寸只影響桌面寬度 */
+  size?: 'compact' | 'regular' | 'wide' | 'workspace' | 'tall' | 'sheet';
   isBusy?: boolean;
   closeOnBackdrop?: boolean;
   onSubmit?: FormEventHandler<HTMLFormElement>;
@@ -32,9 +28,9 @@ interface ModalProps {
 export default function Modal({ isOpen = true, title, onClose, children, footer, headerActions,
   size = 'regular', isBusy = false, closeOnBackdrop = false, onSubmit }: ModalProps) {
   const titleId = useId();
-  // 動效選擇：手機的 sheet 從底部整片滑上，其餘尺寸置中浮起；開啟當下決定一次，避免轉向時換掉動畫設定
+  // 動效選擇：手機抽屜從底部整片滑上，確認對話框與桌面置中浮起；開啟當下決定一次，避免轉向時換掉動畫設定
   const shouldReduceMotion = useReducedMotionConfig();
-  const [isSheetLayout] = useState(() => size === 'sheet'
+  const [isSheetLayout] = useState(() => size !== 'compact'
     && typeof window !== 'undefined'
     && !window.matchMedia('(min-width: 768px)').matches);
   const panelVariants = shouldReduceMotion
@@ -49,6 +45,10 @@ export default function Modal({ isOpen = true, title, onClose, children, footer,
   useEffect(() => { current.current = { onClose, isBusy, isPresent }; }, [onClose, isBusy, isPresent]);
   useImmersiveMode(isOpen);
   useModalViewport(viewportRef, isOpen);
+
+  const close = () => { if (!current.current.isBusy && current.current.isPresent) current.current.onClose(); };
+  useBackToClose(isOpen && isPresent, close);
+  const dragHandlers = useSheetDrag(panelRef, close, size !== 'compact' && isPresent && !isBusy);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -86,16 +86,15 @@ export default function Modal({ isOpen = true, title, onClose, children, footer,
   }, [isOpen]);
 
   if (!isOpen || typeof document === 'undefined') return null;
-  const close = () => { if (!current.current.isBusy && current.current.isPresent) current.current.onClose(); };
   return createPortal(
-    <div ref={viewportRef} className={`modal-viewport ${VIEWPORT_CLASS[size] ?? ''}`}
+    <div ref={viewportRef} className={`modal-viewport ${size === 'compact' ? 'modal-viewport-compact' : 'modal-viewport-sheet'}`}
       style={{ pointerEvents: isPresent ? undefined : 'none' }}>
       <m.div className="modal-backdrop" variants={modalBackdrop} initial="hidden" animate="visible" exit="exit"
         onClick={closeOnBackdrop ? close : undefined} aria-hidden="true" />
       <m.div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
         aria-busy={isBusy} className={`modal-panel modal-${size}`}
         variants={panelVariants} initial="hidden" animate="visible" exit="exit">
-        <header className="modal-header">
+        <header className="modal-header" {...dragHandlers}>
           <h2 id={titleId} className="min-w-0 flex-1 break-words text-lg font-bold leading-snug sm:text-xl">{title}</h2>
           <div className="flex shrink-0 items-center gap-1">
             {headerActions}

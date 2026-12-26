@@ -2,6 +2,7 @@
 
 import { FamilyMember, FAMILY_MEMBERS, MEMBER_COLORS } from '@/types';
 import Chip from '@/components/ui/Chip';
+import ChipRow from '@/components/ui/ChipRow';
 
 interface MemberFilterProps {
   selectedMember: FamilyMember | '全體';
@@ -10,7 +11,8 @@ interface MemberFilterProps {
 
 export default function MemberFilter({ selectedMember, onChange }: MemberFilterProps) {
   return (
-    <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="篩選成員">
+    <div className="mb-4 md:mb-6">
+      <ChipRow aria-label="篩選成員">
       <Chip selected={selectedMember === '全體'} onClick={() => onChange('全體')}>
         全體
       </Chip>
@@ -32,6 +34,7 @@ export default function MemberFilter({ selectedMember, onChange }: MemberFilterP
           </Chip>
         );
       })}
+      </ChipRow>
     </div>
   );
 }

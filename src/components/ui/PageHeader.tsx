@@ -11,12 +11,13 @@ interface PageHeaderProps {
 export default function PageHeader({ title, description, visuallyHidden = false, actions }: PageHeaderProps) {
   if (visuallyHidden) return <h1 className="sr-only">{title}</h1>;
   return (
-    <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <header className="mb-4 flex items-center justify-between gap-4 md:mb-6">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-[#3d3a36]">{title}</h1>
-        {description && <p className="mt-1 text-sm text-[#5f6368]">{description}</p>}
+        {/* 手機導覽列已顯示頁名，標題只留給螢幕閱讀器 */}
+        <h1 className="text-2xl max-md:sr-only font-bold tracking-tight text-[#3d3a36]">{title}</h1>
+        {description && <p className="text-balance text-sm text-[#5f6368] md:mt-1">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </header>
   );
 }

@@ -64,14 +64,14 @@ export default function Login() {
             <span role="img" aria-label="使用者頭像">{user.displayName?.slice(0, 1) ?? 'B'}</span>
           )}
         </span>
-        <button onClick={handleLogout} className="min-h-10 px-2 text-sm text-[#3d3a36] transition-colors hover:text-[#b87e6b]">
+        <button onClick={handleLogout} className="min-h-11 px-2 text-sm md:min-h-10 text-[#3d3a36] transition-colors hover:text-[#b87e6b]">
           登出
         </button>
       </div>
       ) : (
     <button
       onClick={handleLogin}
-      className="min-h-10 px-4 py-1.5 bg-[#dcd0c2]/30 border-2 border-dashed border-[#dcd0c2]/50 text-[#3d3a36] hover:text-[#b87e6b] hover:bg-[#dcd0c2]/50 rounded-full font-medium text-sm transition-colors duration-fast"
+      className="min-h-11 px-4 py-1.5 md:min-h-10 bg-[#dcd0c2]/30 border-2 border-dashed border-[#dcd0c2]/50 text-[#3d3a36] hover:text-[#b87e6b] hover:bg-[#dcd0c2]/50 rounded-full font-medium text-sm transition-colors duration-fast"
       aria-label="Google 登入"
     >
       G 登入

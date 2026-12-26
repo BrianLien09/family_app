@@ -12,6 +12,8 @@ interface PickerTriggerProps {
   placeholder?: string;
   /** 值右側的輔助標籤，例如「今天」 */
   hint?: ReactNode;
+  /** 兩個並排、各佔半寬時使用：手機隱藏箭頭，時間與時段文字才不會被截斷 */
+  isHalfWidth?: boolean;
   isOpen: boolean;
   panelId: string;
   onClick: () => void;
@@ -23,7 +25,7 @@ interface PickerTriggerProps {
  * 字級與大地色系也無法統一；改成按鈕＋展開面板，外觀與 44px 觸控高度都由我們掌控。
  * 手機上時間欄位會兩個並排、各只剩半寬，所以窄螢幕縮小間距與圖示。
  */
-export default function PickerTrigger({ label, icon, value, placeholder = '未設定', hint, isOpen, panelId, onClick }: PickerTriggerProps) {
+export default function PickerTrigger({ label, icon, value, placeholder = '未設定', hint, isHalfWidth = false, isOpen, panelId, onClick }: PickerTriggerProps) {
   const isEmpty = value === '' || value === null || value === undefined;
 
   return (
@@ -43,6 +45,7 @@ export default function PickerTrigger({ label, icon, value, placeholder = '未�
         aria-hidden="true"
         className={clsx(
           'flex h-8 w-8 shrink-0 items-center sm:h-9 sm:w-9 justify-center rounded-lg transition-colors duration-fast ease-out-expo',
+          isHalfWidth && 'max-[359px]:hidden',
           isOpen ? 'bg-[#b87e6b] text-[#f0ece1]' : 'bg-[#5f7186]/10 text-[#5f7186]',
         )}
       >
@@ -58,7 +61,7 @@ export default function PickerTrigger({ label, icon, value, placeholder = '未�
       <ChevronDown
         size={18}
         aria-hidden="true"
-        className={clsx('shrink-0 text-[#5f6368] transition-transform duration-base ease-out-expo', isOpen && 'rotate-180')}
+        className={clsx('shrink-0 text-[#5f6368] transition-transform duration-base ease-out-expo', isOpen && 'rotate-180', isHalfWidth && 'max-sm:hidden')}
       />
     </button>
   );

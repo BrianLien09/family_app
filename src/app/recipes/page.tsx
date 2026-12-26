@@ -177,7 +177,7 @@ export default function RecipesPage() {
             initial="enter"
             animate="center"
             exit="leave"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3"
           >
             <AnimatePresence initial={false} mode="popLayout">
               {paginatedRecipes.map(recipe => {
@@ -194,37 +194,49 @@ export default function RecipesPage() {
                       whileHover={HOVER_LIFT}
                       whileTap={TAP_SCALE}
                       className={clsx(
-                        'glass-card group flex h-full w-full flex-col p-6 text-left transition-colors duration-fast',
+                        // 手機改成橫向的精簡列，一屏看得到更多道菜；桌面維持直式卡片
+                        'glass-card group grid h-full w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 p-4 text-left transition-colors duration-fast',
+                        'md:flex md:flex-col md:items-stretch md:gap-0 md:p-6',
                         isSelected ? 'border-[#b87e6b] bg-[#b87e6b]/10' : 'hover:border-[#b87e6b]/60',
                       )}
                     >
                       {/* 進入批次模式時勾選框展開，卡片高度平順長高；用 span 是因為 button 內不能放 div */}
                       <AnimatePresence initial={false}>
                         {batchMode && (
-                          <m.span key="batch-checkbox" variants={collapse} initial="hidden" animate="visible" exit="exit" className="block">
+                          <m.span key="batch-checkbox" variants={collapse} initial="hidden" animate="visible" exit="exit" className="block max-md:hidden">
                             <span className="mb-2 flex justify-end">
                               <SelectCheckbox checked={isSelected} />
                             </span>
                           </m.span>
                         )}
                       </AnimatePresence>
-                      <span className="mb-3 flex items-start justify-between">
-                        <span className="rounded-2xl bg-[#b87e6b]/20 p-3 text-[#b87e6b] transition-colors duration-fast group-hover:bg-[#b87e6b] group-hover:text-[#f0ece1]">
+                      {/* 手機用 contents 拆掉這層外框，圖示與份數才能分別排到左右兩側 */}
+                      <span className="contents md:mb-3 md:flex md:items-start md:justify-between">
+                        {batchMode && (
+                          <span className="row-span-3 flex w-12 justify-center md:hidden"><SelectCheckbox checked={isSelected} /></span>
+                        )}
+                        <span className={clsx(
+                          'row-span-3 rounded-2xl bg-[#b87e6b]/20 p-3 text-[#b87e6b] transition-colors duration-fast group-hover:bg-[#b87e6b] group-hover:text-[#f0ece1]',
+                          batchMode && 'max-md:hidden',
+                        )}>
                           <ChefHat size={24} aria-hidden="true" />
                         </span>
-                        <span className="rounded-md border-2 border-dashed border-[#dcd0c2]/50 bg-[#dcd0c2]/30 px-2 py-1 text-xs font-bold text-[#3d3a36]">
+                        <span className="rounded-md border-2 border-dashed border-[#dcd0c2]/50 bg-[#dcd0c2]/30 max-md:col-start-3 max-md:row-start-1 px-2 py-1 text-xs font-bold text-[#3d3a36]">
                           {recipe.baseServings} 人份
                         </span>
                       </span>
-                      <h3 className="mb-2 line-clamp-1 text-xl font-bold text-[#3d3a36] transition-colors duration-fast group-hover:text-[#b87e6b]">
+                      <h3 className="line-clamp-1 text-base font-bold max-md:col-start-2 max-md:row-start-1 md:mb-2 md:text-xl text-[#3d3a36] transition-colors duration-fast group-hover:text-[#b87e6b]">
                         {recipe.title}
                       </h3>
-                      <p className="mb-4 line-clamp-2 flex-1 border-l-2 border-[#dcd0c2] pl-3 text-sm text-[#3d3a36]">
+                      <p className={clsx(
+                        'text-sm text-[#3d3a36] max-md:col-span-2 max-md:col-start-2 max-md:line-clamp-1 md:mb-4 md:line-clamp-2 md:flex-1 md:border-l-2 md:border-[#dcd0c2] md:pl-3',
+                        !recipe.description && 'max-md:hidden',
+                      )}>
                         {recipe.description || '無詳細說明'}
                       </p>
-                      <span className="flex items-center justify-between border-t border-dashed border-[#dcd0c2]/50 pt-3 text-xs text-[#3d3a36]">
+                      <span className="flex items-center justify-between border-dashed border-[#dcd0c2]/50 text-xs text-[#5f6368] max-md:col-span-2 max-md:col-start-2 md:border-t md:pt-3 md:text-[#3d3a36]">
                         <span>{recipe.ingredients.length} 項食材</span>
-                        <span className="text-[10px] font-bold tracking-wider text-[#b87e6b]/70 transition-colors duration-fast group-hover:text-[#b87e6b]">
+                        <span className="text-[10px] font-bold tracking-wider max-md:hidden text-[#b87e6b]/70 transition-colors duration-fast group-hover:text-[#b87e6b]">
                           <FadeSwap as="span" swapKey={batchMode ? 'select' : 'calculate'}>{batchMode ? '點擊選取' : '點擊換算'}</FadeSwap>
                         </span>
                       </span>
@@ -245,14 +257,14 @@ export default function RecipesPage() {
         </FadeSwap>
 
         <Collapsible>{totalPages > 1 && (
-          <nav aria-label="食譜分頁" className="flex pt-8 flex-wrap items-center justify-center gap-4">
+          <nav aria-label="食譜分頁" className="flex pt-6 items-center justify-between gap-2 md:justify-center md:gap-4 md:pt-8">
             <Button onClick={() => { setPageDirection(-1); setCurrentPage(prev => Math.max(1, prev - 1)); }} disabled={currentPage === 1} aria-label="上一頁">
               <ChevronLeft size={16} aria-hidden="true" />
               上一頁
             </Button>
-            <span className="text-sm text-[#3d3a36]">
+            <span className="text-center text-sm text-[#3d3a36]">
               第 <span className="font-bold text-[#b87e6b]">{currentPage}</span> / {totalPages} 頁
-              <span className="ml-2 text-[#5f6368]">({filteredRecipes.length} 個食譜)</span>
+              <span className="text-[#5f6368] max-md:block md:ml-2">({filteredRecipes.length} 個食譜)</span>
             </span>
             <Button onClick={() => { setPageDirection(1); setCurrentPage(prev => Math.min(totalPages, prev + 1)); }} disabled={currentPage === totalPages} aria-label="下一頁">
               下一頁
@@ -261,13 +273,16 @@ export default function RecipesPage() {
           </nav>
         )}</Collapsible>
 
+        {/* 手機留出浮動按鈕的高度，捲到底時才不會蓋住最後一筆或分頁 */}
+        <div aria-hidden="true" className="h-12 md:hidden" />
+
         <m.button
           type="button"
           onClick={openAddModal}
           aria-label="新增食譜"
           whileHover={HOVER_GROW}
           whileTap={TAP_SCALE}
-          className="fixed bottom-[var(--floating-bottom)] right-6 md:bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#b87e6b] text-[#f0ece1] shadow-[0_8px_20px_rgba(184,126,107,0.35)] transition-colors duration-fast hover:bg-[#a66a58]"
+          className="fixed bottom-[var(--floating-bottom)] mr-[var(--scrollbar-gap,0px)] right-4 md:right-6 md:bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#b87e6b] text-[#f0ece1] shadow-[0_8px_20px_rgba(184,126,107,0.35)] transition-colors duration-fast hover:bg-[#a66a58]"
         >
           <Plus size={28} strokeWidth={3} aria-hidden="true" />
         </m.button>

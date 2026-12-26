@@ -260,18 +260,30 @@ export default function Home() {
 
         {/* 搜尋與篩選區 */}
         <div className="glass-card p-3 md:p-4 mb-4">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-            <SearchInput
-              className="flex-1"
-              aria-label="搜尋行程"
-              placeholder="搜尋行程標題或描述..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
+          <div className="flex flex-col lg:flex-row lg:items-center gap-2 md:gap-3">
+            {/* 手機把篩選縮成圖示放在搜尋框旁，下方三個操作才排得進一行 */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <SearchInput
+                className="flex-1"
+                aria-label="搜尋行程"
+                placeholder="搜尋行程標題或描述..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+              <IconButton
+                aria-expanded={showFilters}
+                aria-label={activeFilterCount > 0 ? `切換篩選器，已套用 ${activeFilterCount} 項` : '切換篩選器'}
+                onClick={() => setShowFilters(!showFilters)}
+                className={activeFilterCount > 0 ? 'bg-[#5f7186] text-[#f0ece1] md:hidden' : 'bg-[#dcd0c2]/30 md:hidden'}
+              >
+                <Filter size={18} aria-hidden="true" />
+              </IconButton>
+            </div>
 
             {/* 篩選與快速跳轉 */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="grid grid-cols-3 items-center gap-2 md:flex md:flex-wrap">
               <Button
+                className="max-md:hidden"
                 aria-expanded={showFilters}
                 aria-label="切換篩選器"
                 onClick={() => setShowFilters(!showFilters)}
@@ -281,34 +293,34 @@ export default function Home() {
               </Button>
 
               <Button
-                className="border-2 border-dashed border-[#5f7186]/30 bg-[#5f7186]/10 text-[#5f7186] hover:bg-[#5f7186]/20"
+                className="max-md:gap-1 max-md:px-1 border-2 border-dashed border-[#5f7186]/30 bg-[#5f7186]/10 text-[#5f7186] hover:bg-[#5f7186]/20"
                 onClick={jumpToUpcoming}
                 aria-label="跳到最近行程"
               >
-                <CalendarClock size={16} aria-hidden="true" />
+                <CalendarClock size={16} aria-hidden="true" className="max-[359px]:hidden" />
                 即將到來
               </Button>
 
               <Button
-                className="border-2 border-dashed border-[#b87e6b]/50 bg-[#b87e6b]/20 text-[#b87e6b] hover:bg-[#b87e6b]/30"
+                className="max-md:gap-1 max-md:px-1 border-2 border-dashed border-[#b87e6b]/50 bg-[#b87e6b]/20 text-[#b87e6b] hover:bg-[#b87e6b]/30"
                 onClick={jumpToPast}
                 aria-label="回顧過往行程"
               >
-                <History size={16} aria-hidden="true" />
+                <History size={16} aria-hidden="true" className="max-[359px]:hidden" />
                 回顧過往
               </Button>
 
               <AnimatePresence initial={false}>
                 {hasAnyFilter && (
-                  <m.div key="clear-filters" variants={popIn} initial="hidden" animate="visible" exit="exit">
+                  <m.div key="clear-filters" variants={popIn} initial="hidden" animate="visible" exit="exit" className="max-md:order-last max-md:col-span-3 max-md:justify-self-end">
                     <Button size="sm" variant="ghost" onClick={clearFilters}>清除篩選</Button>
                   </m.div>
                 )}
               </AnimatePresence>
 
               {/* handleOpenAdd 內已含登入檢查 */}
-              <Button variant="primary" className="lg:ml-2" onClick={() => handleOpenAdd()}>
-                <Plus size={18} aria-hidden="true" /> 新增行程
+              <Button variant="primary" className="max-md:gap-1 max-md:px-1 lg:ml-2" onClick={() => handleOpenAdd()}>
+                <Plus size={18} aria-hidden="true" className="max-[359px]:hidden" /> 新增行程
               </Button>
             </div>
           </div>
@@ -337,7 +349,7 @@ export default function Home() {
                   {/* 日期區間 */}
                   <div>
                     <span className="text-xs font-bold text-[#3d3a36] mb-2 block">日期區間（需填寫起訖）</span>
-                    <div className="flex gap-3 items-center">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                       <input
                         type="date"
                         value={dateRangeStart}
@@ -345,7 +357,7 @@ export default function Home() {
                         className="modal-input flex-1"
                         aria-label="開始日期"
                       />
-                      <span className="text-[#3d3a36]">至</span>
+                      <span className="text-[#3d3a36] max-sm:hidden">至</span>
                       <input
                         type="date"
                         value={dateRangeEnd}
@@ -373,7 +385,7 @@ export default function Home() {
           {previewMode && currentPreview && (() => {
             const previewDate = new Date(currentPreview.date);
             return (
-              <m.div key="quick-preview" variants={popIn} initial="hidden" animate="visible" exit="exit" className="glass-card p-5 mb-6">
+              <m.div key="quick-preview" variants={popIn} initial="hidden" animate="visible" exit="exit" className="glass-card p-4 mb-4 md:p-5 md:mb-6">
                 <div className="flex items-start justify-between mb-4">
                   <FadeSwap swapKey={`${previewMode}-${currentPreview.id}`} className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
@@ -486,18 +498,19 @@ export default function Home() {
 
         {/* 最近行程：單行精簡呈現，把垂直空間留給月曆 */}
         <Collapsible>{upcomingDates.length > 0 && (
-          <div className="flex items-center gap-3 pb-4 px-1 min-w-0">
+          <div className="flex flex-col gap-1 pb-3 px-1 min-w-0 md:flex-row md:items-center md:gap-3 md:pb-4">
             <span className="shrink-0 text-xs font-bold text-[#3d3a36] tracking-wider flex items-center gap-2">
               <span className="w-1 h-3 bg-[#5f7186] rounded-full"></span>
               最近行程
             </span>
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
+            {/* 手機排成一行左右滑動，把第一屏讓給月曆 */}
+            <div className="no-scrollbar flex min-w-0 items-center gap-2 max-md:-mx-5 max-md:overflow-x-auto max-md:px-5 max-md:py-1 md:flex-wrap">
               {upcomingDates.slice(0, 5).map(item => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => handleOpenEdit(item)}
-                  className="flex min-h-9 max-w-full items-center gap-2 px-3 py-1.5 rounded-full bg-[#f0ece1] border border-dashed border-[#dcd0c2] hover:border-[#b87e6b] text-xs text-[#3d3a36] transition-colors duration-fast"
+                  className="flex min-h-11 max-w-[16rem] shrink-0 items-center gap-2 px-3 md:min-h-9 md:max-w-full md:shrink py-1.5 rounded-full bg-[#f0ece1] border border-dashed border-[#dcd0c2] hover:border-[#b87e6b] text-xs text-[#3d3a36] transition-colors duration-fast"
                   title={item.title}
                 >
                   <span className="font-bold text-[#b87e6b] tabular-nums">{new Date(item.date).getMonth() + 1}/{new Date(item.date).getDate()}</span>
@@ -510,7 +523,7 @@ export default function Home() {
         )}</Collapsible>
 
         {/* 月曆預設即為完整寬度，並直接提供圖片匯出 */}
-        <div id="overview-calendar" className="min-w-0 scroll-mt-24">
+        <div id="overview-calendar" className="min-w-0 scroll-mt-[calc(var(--app-bar-space)+0.75rem)] md:scroll-mt-24">
           <CalendarWidget
             events={filteredDates}
             onAddEvent={handleCalendarAddClick}

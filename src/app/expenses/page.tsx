@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useExpenses } from '@/hooks/useExpenses';
 import { FamilyMember, ExpenseItem } from '@/types';
-import { Plus, ChevronLeft, ChevronRight, CheckSquare, ReceiptText } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, CheckSquare, Edit2, ReceiptText, Trash2 } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import toast from 'react-hot-toast';
 import { hasSession } from '@/lib/session';
@@ -14,6 +14,7 @@ import AddExpenseModal from '@/components/ExpenseManager/AddExpenseModal';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Button from '@/components/ui/Button';
 import IconButton from '@/components/ui/IconButton';
+import ActionSheet from '@/components/ui/ActionSheet';
 import BatchToolbar from '@/components/ui/BatchToolbar';
 import EmptyState from '@/components/ui/EmptyState';
 import PageShell from '@/components/ui/PageShell';
@@ -44,6 +45,8 @@ export default function ExpensesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  // 手機點整列後開啟的操作選單
+  const [menuExpense, setMenuExpense] = useState<ExpenseItem | null>(null);
 
   // 篩選當月且符合成員的資料
   const filteredExpenses = useMemo(() => {
@@ -98,6 +101,11 @@ export default function ExpensesPage() {
     setIsModalOpen(true);
   };
 
+  const openEditModal = (expense: ExpenseItem) => {
+    setEditingExpense(expense);
+    setIsModalOpen(true);
+  };
+
   const monthLabel = `${currentDate.getFullYear()} 年 ${currentDate.getMonth() + 1} 月`;
 
   return (
@@ -106,8 +114,8 @@ export default function ExpensesPage() {
         <PageHeader title="家庭帳本" visuallyHidden />
 
         {/* 頂部月份切換與操作 */}
-        <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-1 rounded-2xl border-2 border-dashed border-[#dcd0c2]/50 bg-[#dcd0c2]/30 p-1">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center md:mb-6 md:gap-4">
+          <div className="flex items-center justify-between gap-1 rounded-2xl border-2 border-dashed border-[#dcd0c2]/50 bg-[#dcd0c2]/30 p-1">
             <IconButton aria-label="上個月" onClick={prevMonth}>
               <ChevronLeft size={20} />
             </IconButton>
@@ -175,17 +183,15 @@ export default function ExpensesPage() {
         {/* 清單與空狀態交叉淡入；切到沒有紀錄的月份時不會瞬間換成空白 */}
         <FadeSwap swapKey={filteredExpenses.length > 0 ? 'list' : 'empty'}>
         {filteredExpenses.length > 0 ? (
-          <ul className="relative space-y-3">
+          <ul className="relative space-y-2 md:space-y-3">
             <AnimatePresence initial={false} mode="popLayout">
               {filteredExpenses.map(item => (
                 <ExpenseCard
                   key={item.id}
                   item={item}
                   onDelete={deleteExpense}
-                  onEdit={(expense) => {
-                    setEditingExpense(expense);
-                    setIsModalOpen(true);
-                  }}
+                  onEdit={openEditModal}
+                  onOpenMenu={setMenuExpense}
                   isSelected={selectedIds.includes(item.id)}
                   onToggleSelect={(id) => setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])}
                   batchMode={batchMode}
@@ -220,6 +226,21 @@ export default function ExpensesPage() {
             />
           )}
         </AnimatePresence>
+
+        <ActionSheet
+          isOpen={menuExpense !== null}
+          title={menuExpense ? `${menuExpense.category}　${menuExpense.type === 'income' ? '+' : '-'}$${menuExpense.amount.toLocaleString()}` : ''}
+          onClose={() => setMenuExpense(null)}
+          actions={menuExpense ? [
+            { label: '編輯', icon: Edit2, onSelect: () => openEditModal(menuExpense) },
+            { label: '刪除', icon: Trash2, isDanger: true, onSelect: () => deleteExpense(menuExpense.id) },
+          ] : []}
+        >
+          {menuExpense && <>
+            <p>{menuExpense.date}・{menuExpense.member}</p>
+            {menuExpense.description && <p className="text-[#3d3a36]">{menuExpense.description}</p>}
+          </>}
+        </ActionSheet>
 
         <ConfirmDialog
           danger

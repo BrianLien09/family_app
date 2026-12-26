@@ -53,8 +53,8 @@ export default function CapybaraLoader({
   // 全頁遮罩模式：固定定位並置中
   if (fullScreen) {
     return (
-      // 位於 Navbar（z-40）下方並讓出其 70px 高度，載入時仍可切換頁面
-      <div role="status" aria-live="polite" className="fixed inset-x-0 bottom-0 top-[70px] z-30 flex items-center justify-center bg-[#e6e2d8]">
+      // 位於 Navbar（z-40）下方並讓出其高度，載入時仍可切換頁面
+      <div role="status" aria-live="polite" className="fixed inset-x-0 bottom-0 top-[var(--app-bar-space)] z-30 flex items-center justify-center bg-[#e6e2d8]">
         {inner}
       </div>
     );

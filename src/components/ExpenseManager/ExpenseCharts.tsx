@@ -18,6 +18,11 @@ export interface TrendDatum {
   expense: number;
 }
 
+// 座標軸只有約 40px 寬，五位數以上改用「萬」，數字才不會被切掉
+function formatAxis(value: number) {
+  return value >= 10000 ? `${Number((value / 10000).toFixed(1))}萬` : `$${value}`;
+}
+
 // 由 ExpenseSummary 動態載入，別在其他地方直接 import，否則 recharts 會回到初始載入
 export function ExpensePieChart({ data }: { data: PieDatum[] }) {
   return (
@@ -52,7 +57,7 @@ export function ExpenseTrendChart({ data }: { data: TrendDatum[] }) {
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
         <XAxis dataKey="date" stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
-        <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
+        <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} tickFormatter={formatAxis} />
         <Tooltip 
           contentStyle={{ backgroundColor: '#ffffff', border: '2px dashed #b87e6b', borderRadius: '12px', boxShadow: '0 8px 24px rgba(61, 58, 54, 0.12)' }}
           labelStyle={{ color: '#3d3a36', fontWeight: 'bold', marginBottom: '4px' }}

@@ -73,7 +73,7 @@ export default function DateCard({ item, onDelete, onEdit, batchMode = false, is
       {/* 非批次模式在右側預留操作鈕空間，避免標題與標籤被按鈕蓋住 */}
       <div className={clsx('min-w-0 flex-1', !batchMode && 'md:group-hover:pr-24 md:group-focus-within:pr-24')}>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate text-lg font-bold tracking-wide text-[#3d3a36]">{item.title}</h3>
+          <h3 className="text-base font-bold max-md:break-words md:truncate md:text-lg tracking-wide text-[#3d3a36]">{item.title}</h3>
           {isUrgent && (
             <span className="shrink-0 rounded bg-[#b87e6b] px-2 py-0.5 text-[10px] font-bold text-[#f0ece1]">
               緊急
@@ -82,12 +82,16 @@ export default function DateCard({ item, onDelete, onEdit, batchMode = false, is
         </div>
 
         {/* flex-wrap：空間不夠時標籤自動換行 */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#5f7186]/10 px-2 py-0.5 text-sm font-medium text-[#5f7186]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 md:gap-2">
+          {/* 手機的清單標題已經寫了日期，這裡只留時間，標籤才不會擠成兩三行 */}
+          <span className={clsx(
+            'flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#5f7186]/10 px-2 py-0.5 text-xs font-medium md:text-sm text-[#5f7186]',
+            !item.startTime && 'max-md:hidden',
+          )}>
             <Clock size={14} />
-            {item.date}
+            <span className="max-md:hidden">{item.date}</span>
             {item.startTime && (
-              <span className="ml-0.5 border-l border-[#5f7186]/30 pl-1.5">
+              <span className="md:ml-0.5 md:border-l md:border-[#5f7186]/30 md:pl-1.5">
                 {item.startTime}
                 {item.endTime && ` ~ ${item.endTime}`}
               </span>
@@ -95,7 +99,7 @@ export default function DateCard({ item, onDelete, onEdit, batchMode = false, is
           </span>
 
           <span className={clsx(
-            'whitespace-nowrap rounded-md border-2 border-dashed px-2 py-0.5 text-sm font-medium',
+            'max-md:hidden whitespace-nowrap rounded-md border-2 border-dashed px-2 py-0.5 text-sm font-medium',
             isUrgent
               ? 'border-[#b87e6b]/20 bg-[#b87e6b]/10 text-[#b87e6b]'
               : 'border-[#dcd0c2]/50 bg-[#dcd0c2]/30 text-[#3d3a36]',
@@ -104,7 +108,7 @@ export default function DateCard({ item, onDelete, onEdit, batchMode = false, is
           </span>
 
           <span
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-dashed px-2 py-0.5 text-sm font-medium"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-dashed px-2 py-0.5 text-xs font-medium md:text-sm"
             style={categoryStyles.badge}
           >
             <Tag size={14} />
@@ -121,7 +125,7 @@ export default function DateCard({ item, onDelete, onEdit, batchMode = false, is
 
       {/* 桌面版：hover 或鍵盤聚焦才顯示；手機版常駐（沒有 hover），且維持 44px 觸控面積 */}
       {!batchMode && (
-        <div className="flex shrink-0 gap-1 md:absolute md:right-2 md:top-1/2 md:-translate-y-1/2 md:opacity-0 md:transition-opacity md:duration-fast md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+        <div className="-mr-1 flex shrink-0 md:mr-0 md:gap-1 md:absolute md:right-2 md:top-1/2 md:-translate-y-1/2 md:opacity-0 md:transition-opacity md:duration-fast md:group-hover:opacity-100 md:group-focus-within:opacity-100">
           <IconButton tone="accent" aria-label={`編輯 ${item.title}`} onClick={onEdit}>
             <Edit size={16} />
           </IconButton>

@@ -12,12 +12,14 @@ interface ExpenseCardProps {
   item: ExpenseItem;
   onDelete: (id: string) => void;
   onEdit: (item: ExpenseItem) => void;
+  /** 手機點整列時開啟操作選單 */
+  onOpenMenu: (item: ExpenseItem) => void;
   isSelected: boolean;
   onToggleSelect: (id: string) => void;
   batchMode: boolean;
 }
 
-export default function ExpenseCard({ item, onDelete, onEdit, isSelected, onToggleSelect, batchMode }: ExpenseCardProps) {
+export default function ExpenseCard({ item, onDelete, onEdit, onOpenMenu, isSelected, onToggleSelect, batchMode }: ExpenseCardProps) {
   const isIncome = item.type === 'income';
 
   return (
@@ -38,7 +40,7 @@ export default function ExpenseCard({ item, onDelete, onEdit, isSelected, onTogg
         }
       } : undefined}
       className={clsx(
-        'glass-card flex list-none items-center gap-4 p-4 transition-colors duration-fast',
+        'glass-card relative flex list-none items-center gap-3 p-3 transition-colors duration-fast md:gap-4 md:p-4',
         batchMode && 'cursor-pointer hover:bg-[#dcd0c2]/50',
         isSelected && 'border-[#5f7186]/60 bg-[#5f7186]/10',
       )}
@@ -62,20 +64,23 @@ export default function ExpenseCard({ item, onDelete, onEdit, isSelected, onTogg
             <span className="hidden truncate text-xs text-[#5f6368] sm:inline-block">{item.description}</span>
           )}
         </div>
-        <div className="mt-1 flex items-center gap-2 text-xs text-[#5f6368]">
-          <span>{item.date}</span>
-          <span className="h-1 w-1 rounded-full bg-[#78716c]" />
+        <div className="mt-1 flex items-center gap-2 whitespace-nowrap text-xs text-[#5f6368]">
+          {/* 上方已經選了月份，手機只留月／日 */}
+          <span className="tabular-nums sm:hidden">{item.date.slice(5).replace('-', '/')}</span>
+          <span className="hidden sm:inline">{item.date}</span>
+          <span className="h-1 w-1 shrink-0 rounded-full bg-[#78716c]" />
           <span>{item.member}</span>
+          {item.description && <span className="min-w-0 truncate sm:hidden">{item.description}</span>}
         </div>
       </div>
 
       {/* 金額 & 操作 */}
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-        <div className={clsx('text-lg font-bold tabular-nums', isIncome ? 'text-[#5f7186]' : 'text-[#b87e6b]')}>
+        <div className={clsx('text-base font-bold tabular-nums md:text-lg', isIncome ? 'text-[#5f7186]' : 'text-[#b87e6b]')}>
           {isIncome ? '+' : '-'}${item.amount.toLocaleString()}
         </div>
         {!batchMode && (
-          <div className="flex items-center">
+          <div className="hidden items-center md:flex">
             <IconButton
               tone="accent"
               aria-label={`編輯${item.category}記錄`}
@@ -99,6 +104,17 @@ export default function ExpenseCard({ item, onDelete, onEdit, isSelected, onTogg
           </div>
         )}
       </div>
+
+      {/* 手機整列都是按鈕，編輯與刪除收進操作選單，金額才有完整寬度 */}
+      {!batchMode && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`${item.date} ${item.category}，開啟操作選單`}
+          onClick={() => onOpenMenu(item)}
+          className="absolute inset-0 rounded-2xl transition-colors duration-fast active:bg-[#dcd0c2]/40 md:hidden"
+        />
+      )}
     </m.li>
   );
 }

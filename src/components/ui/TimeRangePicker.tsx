@@ -89,7 +89,7 @@ function getNowString(): string {
   return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 
-const QUICK_CHIP_CLASS = 'min-h-9 rounded-full border px-3 py-1 text-xs font-bold transition-colors duration-fast ease-out-expo';
+const QUICK_CHIP_CLASS = 'min-h-11 md:min-h-9 rounded-full border px-3 py-1 text-xs font-bold transition-colors duration-fast ease-out-expo';
 const quickChipState = (isActive: boolean) => isActive
   ? 'border-[#5f7186] bg-[#5f7186] text-[#f0ece1]'
   : 'border-dashed border-[#dcd0c2] bg-[#dcd0c2]/30 text-[#3d3a36] hover:bg-[#dcd0c2]/50';
@@ -134,6 +134,7 @@ export default function TimeRangePicker({
           value={renderValue(startTime)}
           isOpen={activeField === 'start'}
           panelId={panelId}
+          isHalfWidth
           onClick={() => toggleField('start')}
         />
         <PickerTrigger
@@ -142,6 +143,7 @@ export default function TimeRangePicker({
           value={renderValue(endTime)}
           isOpen={isEditingEnd}
           panelId={panelId}
+          isHalfWidth
           onClick={() => toggleField('end')}
         />
       </div>

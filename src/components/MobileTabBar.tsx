@@ -177,7 +177,7 @@ export default function MobileTabBar() {
     <nav
       id="mobile-tab-bar" // 沉浸模式（Modal 開啟）會用這個 ID 隱藏分頁列
       aria-label="主要分頁"
-      className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[40] mx-auto flex max-w-md items-center gap-2 px-4 md:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-[var(--tab-bar-gap)] z-[40] mx-auto flex max-w-md items-center gap-2 px-4 md:hidden"
     >
       <m.div
         className="liquid-glass pointer-events-auto relative min-w-0 flex-1 overflow-hidden rounded-full p-1"

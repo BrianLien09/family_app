@@ -1,7 +1,7 @@
 {
   "versions": [
     {
-      "version": "0.6.0",
+      "version": "0.36.0",
       "date": "2026-12-26",
       "level": "minor",
       "title": "新增開發日誌並由日誌自動發布版本",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "version": "0.5.0",
+      "version": "0.35.0",
       "date": "2026-12-26",
       "level": "minor",
       "title": "重新設計新增帳目彈窗",
@@ -57,19 +57,33 @@
       ]
     },
     {
-      "version": "0.4.0",
+      "version": "0.34.0",
       "date": "2026-12-26",
       "level": "minor",
-      "title": "手機版改版與新的購買、行程表單",
+      "title": "重新設計新增行程彈窗",
       "items": [
         {
-          "type": "added",
-          "text": "底部抽屜：手機彈窗從底部滑出，可向下拖曳或按返回鍵關閉"
+          "type": "improved",
+          "text": "新增行程：電腦改為三欄，月曆直接攤開，不用捲動就能填完"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "6905646",
+          "subject": "feat(schedule): 重新設計新增行程彈窗"
         },
         {
-          "type": "added",
-          "text": "操作選單：手機點選整列，即可編輯或刪除"
-        },
+          "hash": "bb1db75",
+          "subject": "chore(release): 設定部署成功後自動發布版本"
+        }
+      ]
+    },
+    {
+      "version": "0.33.0",
+      "date": "2026-12-26",
+      "level": "minor",
+      "title": "購買紀錄支援各類家庭添購",
+      "items": [
         {
           "type": "added",
           "text": "購買紀錄欄位：可填規格、數量與保固到期日，並顯示保固狀態"
@@ -80,19 +94,41 @@
         },
         {
           "type": "improved",
-          "text": "新增行程：電腦改為三欄，月曆直接攤開，不用捲動就能填完"
-        },
-        {
-          "type": "improved",
           "text": "新增購買紀錄：重新分組排版，一個畫面就能填完"
-        },
-        {
-          "type": "improved",
-          "text": "手機版面：篩選改為左右滑動、圖表預設收合，看得到更多內容"
         },
         {
           "type": "fixed",
           "text": "頁面位移：電腦開啟彈窗時，畫面往右移的問題"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "d466805",
+          "subject": "fix(modal): 修正開啟彈窗時頁面右移"
+        },
+        {
+          "hash": "3f22513",
+          "subject": "feat(purchases): 重構購買紀錄支援各類家庭添購"
+        }
+      ]
+    },
+    {
+      "version": "0.32.0",
+      "date": "2026-12-26",
+      "level": "minor",
+      "title": "手機版面與底部抽屜",
+      "items": [
+        {
+          "type": "added",
+          "text": "底部抽屜：手機彈窗從底部滑出，可向下拖曳或按返回鍵關閉"
+        },
+        {
+          "type": "added",
+          "text": "操作選單：手機點選整列，即可編輯或刪除"
+        },
+        {
+          "type": "improved",
+          "text": "手機版面：篩選改為左右滑動、圖表預設收合，看得到更多內容"
         },
         {
           "type": "fixed",
@@ -107,27 +143,11 @@
         {
           "hash": "c730551",
           "subject": "feat(ui): 調整手機版面與底部抽屜操作"
-        },
-        {
-          "hash": "d466805",
-          "subject": "fix(modal): 修正開啟彈窗時頁面右移"
-        },
-        {
-          "hash": "3f22513",
-          "subject": "feat(purchases): 重構購買紀錄支援各類家庭添購"
-        },
-        {
-          "hash": "6905646",
-          "subject": "feat(schedule): 重新設計新增行程彈窗"
-        },
-        {
-          "hash": "bb1db75",
-          "subject": "chore(release): 設定部署成功後自動發布版本"
         }
       ]
     },
     {
-      "version": "0.3.1",
+      "version": "0.31.1",
       "date": "2026-12-24",
       "level": "patch",
       "title": "開啟速度提升",
@@ -153,7 +173,7 @@
       ]
     },
     {
-      "version": "0.3.0",
+      "version": "0.31.0",
       "date": "2026-12-24",
       "level": "minor",
       "title": "手機液態玻璃底部分頁列",
@@ -183,7 +203,7 @@
       ]
     },
     {
-      "version": "0.2.8",
+      "version": "0.30.1",
       "date": "2026-12-05",
       "level": "patch",
       "title": "彈窗動畫更順",
@@ -209,7 +229,7 @@
       ]
     },
     {
-      "version": "0.2.7",
+      "version": "0.30.0",
       "date": "2026-11-21",
       "level": "minor",
       "title": "月曆今日提示與新的時間選擇器",
@@ -251,7 +271,7 @@
       ]
     },
     {
-      "version": "0.2.6",
+      "version": "0.29.0",
       "date": "2026-11-15",
       "level": "minor",
       "title": "數字動畫與快取修正",
@@ -293,10 +313,10 @@
       ]
     },
     {
-      "version": "0.2.5",
+      "version": "0.28.0",
       "date": "2026-11-05",
       "level": "minor",
-      "title": "全站動畫與介面整理",
+      "title": "沒有行程也會收到小叮嚀",
       "items": [
         {
           "type": "added",
@@ -304,26 +324,10 @@
         },
         {
           "type": "improved",
-          "text": "全站動畫：清單、月曆與彈窗的出現與關閉更自然"
-        },
-        {
-          "type": "improved",
-          "text": "介面一致：四個頁面的按鈕、篩選與空白提示統一"
-        },
-        {
-          "type": "improved",
           "text": "通知內容：減少表情符號，時間與標題更好讀"
-        },
-        {
-          "type": "fixed",
-          "text": "食譜搜尋：輸入的文字看不見的問題"
         }
       ],
       "commits": [
-        {
-          "hash": "e493020",
-          "subject": "feat(ui): 導入 motion 重構動畫，並抽出共用元件統一介面"
-        },
         {
           "hash": "70d5699",
           "subject": "feat(notify): LINE 提醒改由 Cloudflare Worker 執行"
@@ -335,15 +339,37 @@
       ]
     },
     {
-      "version": "0.2.4",
+      "version": "0.27.0",
+      "date": "2026-11-05",
+      "level": "minor",
+      "title": "全站動畫與介面整理",
+      "items": [
+        {
+          "type": "improved",
+          "text": "全站動畫：清單、月曆與彈窗的出現與關閉更自然"
+        },
+        {
+          "type": "improved",
+          "text": "介面一致：四個頁面的按鈕、篩選與空白提示統一"
+        },
+        {
+          "type": "fixed",
+          "text": "食譜搜尋：輸入的文字看不見的問題"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "e493020",
+          "subject": "feat(ui): 導入 motion 重構動畫，並抽出共用元件統一介面"
+        }
+      ]
+    },
+    {
+      "version": "0.26.0",
       "date": "2026-11-04",
       "level": "minor",
       "title": "首頁重新設計，更名為 Family Hub",
       "items": [
-        {
-          "type": "added",
-          "text": "每週提醒：週日的 LINE 通知改為下週行程總覽"
-        },
         {
           "type": "improved",
           "text": "首頁版面：月曆預設滿版，搜尋、篩選與新增集中成一列"
@@ -363,18 +389,6 @@
       ],
       "commits": [
         {
-          "hash": "383b7e2",
-          "subject": "feat(notify): 重構 LINE 提醒為週報與隔日兩種模板並提早啟動等待發送"
-        },
-        {
-          "hash": "ec8eff6",
-          "subject": "style(notify): 精簡提醒訊息 emoji 並加大行程間距"
-        },
-        {
-          "hash": "729a092",
-          "subject": "revert(notify): 還原提醒訊息的 emoji 排版"
-        },
-        {
           "hash": "b7a7da0",
           "subject": "feat(ui): 重新設計首頁版面，月曆預設滿版並直接提供圖片匯出"
         },
@@ -393,9 +407,35 @@
       ]
     },
     {
-      "version": "0.2.3",
+      "version": "0.25.0",
+      "date": "2026-11-04",
+      "level": "minor",
+      "title": "每週行程提醒",
+      "items": [
+        {
+          "type": "added",
+          "text": "每週提醒：週日的 LINE 通知改為下週行程總覽"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "383b7e2",
+          "subject": "feat(notify): 重構 LINE 提醒為週報與隔日兩種模板並提早啟動等待發送"
+        },
+        {
+          "hash": "ec8eff6",
+          "subject": "style(notify): 精簡提醒訊息 emoji 並加大行程間距"
+        },
+        {
+          "hash": "729a092",
+          "subject": "revert(notify): 還原提醒訊息的 emoji 排版"
+        }
+      ]
+    },
+    {
+      "version": "0.24.0",
       "date": "2026-10-31",
-      "level": "patch",
+      "level": "minor",
       "title": "頁面與彈窗動效",
       "items": [
         {
@@ -419,7 +459,7 @@
       ]
     },
     {
-      "version": "0.2.2",
+      "version": "0.23.0",
       "date": "2026-10-23",
       "level": "minor",
       "title": "統一各頁彈窗與表單",
@@ -453,7 +493,7 @@
       ]
     },
     {
-      "version": "0.2.1",
+      "version": "0.22.1",
       "date": "2026-10-16",
       "level": "patch",
       "title": "手機新增行程更穩定",
@@ -479,7 +519,7 @@
       ]
     },
     {
-      "version": "0.2.0",
+      "version": "0.22.0",
       "date": "2026-10-07",
       "level": "minor",
       "title": "家庭購買紀錄",
@@ -509,18 +549,32 @@
       ]
     },
     {
-      "version": "0.1.13",
+      "version": "0.21.0",
       "date": "2026-10-02",
       "level": "minor",
-      "title": "家人即時同步與月曆圖片分享",
+      "title": "月曆圖片分享",
+      "items": [
+        {
+          "type": "added",
+          "text": "月曆圖片：可複製或下載當月行程圖片"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "77c66bd",
+          "subject": "feat(calendar): 新增月曆展開與圖片分享功能"
+        }
+      ]
+    },
+    {
+      "version": "0.20.0",
+      "date": "2026-10-02",
+      "level": "minor",
+      "title": "家人即時同步",
       "items": [
         {
           "type": "added",
           "text": "即時同步：家人修改資料後，畫面會自動更新"
-        },
-        {
-          "type": "added",
-          "text": "月曆圖片：可複製或下載當月行程圖片"
         },
         {
           "type": "added",
@@ -539,15 +593,11 @@
         {
           "hash": "8392eba",
           "subject": "feat(sync): 新增家庭即時同步並修正表單儲存流程"
-        },
-        {
-          "hash": "77c66bd",
-          "subject": "feat(calendar): 新增月曆展開與圖片分享功能"
         }
       ]
     },
     {
-      "version": "0.1.12",
+      "version": "0.19.1",
       "date": "2026-09-11",
       "level": "patch",
       "title": "行程配色與通知改善",
@@ -589,7 +639,7 @@
       ]
     },
     {
-      "version": "0.1.11",
+      "version": "0.19.0",
       "date": "2026-08-18",
       "level": "minor",
       "title": "庫存與補貨管理",
@@ -623,9 +673,9 @@
       ]
     },
     {
-      "version": "0.1.10",
+      "version": "0.18.0",
       "date": "2026-07-02",
-      "level": "patch",
+      "level": "minor",
       "title": "新增行程自動帶入分類與時間",
       "items": [
         {
@@ -649,7 +699,7 @@
       ]
     },
     {
-      "version": "0.1.9",
+      "version": "0.17.0",
       "date": "2026-06-19",
       "level": "minor",
       "title": "全新圖標、水豚載入動畫與手機排版",
@@ -691,30 +741,58 @@
       ]
     },
     {
-      "version": "0.1.8",
+      "version": "0.16.0",
       "date": "2026-06-13",
       "level": "minor",
-      "title": "家庭帳本與全新大地色系",
+      "title": "全新大地色系",
+      "items": [
+        {
+          "type": "improved",
+          "text": "全站外觀：從深色改為溫暖的大地色系"
+        },
+        {
+          "type": "fixed",
+          "text": "文字對比：淺色背景上看不清楚的文字與按鈕"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "90a0ee5",
+          "subject": "style: 引入 Woven & Weft 織物質感大地色系設計系統"
+        }
+      ]
+    },
+    {
+      "version": "0.15.0",
+      "date": "2026-06-13",
+      "level": "minor",
+      "title": "家庭帳本",
       "items": [
         {
           "type": "added",
           "text": "家庭帳本：記錄每位成員的收入與支出，並以圖表統計"
-        },
+        }
+      ],
+      "commits": [
+        {
+          "hash": "ce80f06",
+          "subject": "feat(expenses): 新增家庭帳本功能與 Recharts 圖表整合"
+        }
+      ]
+    },
+    {
+      "version": "0.14.0",
+      "date": "2026-06-13",
+      "level": "minor",
+      "title": "子分類預設時間",
+      "items": [
         {
           "type": "added",
           "text": "子分類時間：同一種行程可設定不同班別的預設時間"
         },
         {
           "type": "improved",
-          "text": "全站外觀：從深色改為溫暖的大地色系"
-        },
-        {
-          "type": "improved",
           "text": "操作流暢度：月曆與導覽列捲動更順"
-        },
-        {
-          "type": "fixed",
-          "text": "文字對比：淺色背景上看不清楚的文字與按鈕"
         }
       ],
       "commits": [
@@ -729,19 +807,11 @@
         {
           "hash": "c77cc9b",
           "subject": "feat(Navbar): 優化滾動偵測邏輯，使用 rAF 節流以減少不必要的 re-render，改善性能 feat(globals): 新增 will-change 屬性以提升動畫性能，消除第一幀卡頓"
-        },
-        {
-          "hash": "ce80f06",
-          "subject": "feat(expenses): 新增家庭帳本功能與 Recharts 圖表整合"
-        },
-        {
-          "hash": "90a0ee5",
-          "subject": "style: 引入 Woven & Weft 織物質感大地色系設計系統"
         }
       ]
     },
     {
-      "version": "0.1.7",
+      "version": "0.13.0",
       "date": "2026-04-18",
       "level": "minor",
       "title": "食譜加入烹飪時間",
@@ -775,7 +845,7 @@
       ]
     },
     {
-      "version": "0.1.6",
+      "version": "0.12.0",
       "date": "2026-02-28",
       "level": "minor",
       "title": "月曆拖曳複製與批次新增",
@@ -805,7 +875,7 @@
       ]
     },
     {
-      "version": "0.1.5",
+      "version": "0.11.0",
       "date": "2026-01-20",
       "level": "minor",
       "title": "可安裝成手機 App",
@@ -819,31 +889,11 @@
           "text": "更新提示：有新版本時會提醒重新載入"
         },
         {
-          "type": "added",
-          "text": "自訂類別與時段：行程可自訂類別，並填寫開始與結束時間"
-        },
-        {
-          "type": "added",
-          "text": "食譜 PDF：可把食譜匯出成 PDF"
-        },
-        {
           "type": "fixed",
           "text": "Android 安裝：無法安裝到主畫面的問題"
         }
       ],
       "commits": [
-        {
-          "hash": "57a929a",
-          "subject": "feat: 移除不必要的依賴與 SVG 文件以精簡專案"
-        },
-        {
-          "hash": "6208476",
-          "subject": "feat(schedule): 支援自訂類別與時間區段選填 - 新增自訂類別管理功能，支援新增/刪除並與預設類別合併 (LocalStorage) - 資料結構升級：將單一 time 欄位拆分為 startTime 與選填的 endTi…"
-        },
-        {
-          "hash": "2b96d1b",
-          "subject": "feat: 新增 PDF 匯出功能，使用 html2canvas 生成包含食譜內容的 PDF"
-        },
         {
           "hash": "a72cd0b",
           "subject": "feat: 整合 PWA 漸進式網頁應用功能"
@@ -867,10 +917,72 @@
       ]
     },
     {
-      "version": "0.1.4",
+      "version": "0.10.0",
+      "date": "2026-01-20",
+      "level": "minor",
+      "title": "食譜匯出 PDF",
+      "items": [
+        {
+          "type": "added",
+          "text": "食譜 PDF：可把食譜匯出成 PDF"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "2b96d1b",
+          "subject": "feat: 新增 PDF 匯出功能，使用 html2canvas 生成包含食譜內容的 PDF"
+        }
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-01-20",
+      "level": "minor",
+      "title": "自訂類別與行程時段",
+      "items": [
+        {
+          "type": "added",
+          "text": "自訂類別與時段：行程可自訂類別，並填寫開始與結束時間"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "57a929a",
+          "subject": "feat: 移除不必要的依賴與 SVG 文件以精簡專案"
+        },
+        {
+          "hash": "6208476",
+          "subject": "feat(schedule): 支援自訂類別與時間區段選填 - 新增自訂類別管理功能，支援新增/刪除並與預設類別合併 (LocalStorage) - 資料結構升級：將單一 time 欄位拆分為 startTime 與選填的 endTi…"
+        }
+      ]
+    },
+    {
+      "version": "0.8.0",
       "date": "2026-01-19",
       "level": "minor",
-      "title": "搜尋篩選、復原刪除與批次操作",
+      "title": "批次刪除、分頁與預覽",
+      "items": [
+        {
+          "type": "added",
+          "text": "批次刪除：行程與食譜可一次選取多筆刪除"
+        },
+        {
+          "type": "added",
+          "text": "分頁與預覽：清單分頁顯示，可預覽即將到來與過往行程"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "5a49890",
+          "subject": "feat: 新增批次操作、分頁與預覽卡片下拉選單功能"
+        }
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-01-19",
+      "level": "minor",
+      "title": "從月曆新增、搜尋篩選與復原刪除",
       "items": [
         {
           "type": "added",
@@ -885,14 +997,6 @@
           "text": "復原刪除：誤刪行程或食譜，5 秒內可以復原"
         },
         {
-          "type": "added",
-          "text": "批次刪除：行程與食譜可一次選取多筆刪除"
-        },
-        {
-          "type": "added",
-          "text": "分頁與預覽：清單分頁顯示，可預覽即將到來與過往行程"
-        },
-        {
           "type": "improved",
           "text": "鍵盤操作：可用 ESC 關閉彈窗，焦點位置更清楚"
         }
@@ -905,15 +1009,11 @@
         {
           "hash": "2335c00",
           "subject": "feat: 新增進階搜尋、復原刪除與無障礙功能"
-        },
-        {
-          "hash": "5a49890",
-          "subject": "feat: 新增批次操作、分頁與預覽卡片下拉選單功能"
         }
       ]
     },
     {
-      "version": "0.1.3",
+      "version": "0.6.0",
       "date": "2026-01-16",
       "level": "minor",
       "title": "每日行程 LINE 通知",
@@ -951,9 +1051,9 @@
       ]
     },
     {
-      "version": "0.1.2",
+      "version": "0.5.0",
       "date": "2026-01-10",
-      "level": "patch",
+      "level": "minor",
       "title": "新增行程分類與外部連結",
       "items": [
         {
@@ -989,15 +1089,11 @@
       ]
     },
     {
-      "version": "0.1.1",
+      "version": "0.4.0",
       "date": "2026-01-08",
       "level": "minor",
-      "title": "首頁月曆、登入與食譜編輯",
+      "title": "視覺化月曆與最近行程",
       "items": [
-        {
-          "type": "added",
-          "text": "Google 登入：登入後才能新增與修改資料"
-        },
         {
           "type": "added",
           "text": "視覺化月曆：手機以圓點、電腦以文字條顯示行程"
@@ -1005,10 +1101,6 @@
         {
           "type": "added",
           "text": "最近行程：首頁列出日期最接近的行程"
-        },
-        {
-          "type": "added",
-          "text": "食譜編輯：可以修改既有食譜"
         },
         {
           "type": "added",
@@ -1021,6 +1113,82 @@
         {
           "type": "improved",
           "text": "月曆速度：行程變多時仍能順暢顯示"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "f71fa29",
+          "subject": "feat(ui): 優化 DateCard 樣式與美化統計區塊"
+        },
+        {
+          "hash": "c8384d6",
+          "subject": "feat: 實作視覺化月曆元件並優化首頁佈局"
+        },
+        {
+          "hash": "ebe49af",
+          "subject": "feat: 新增左側「最近行程」快訊卡片並優化佈局"
+        },
+        {
+          "hash": "b0c7f00",
+          "subject": "refactor: 優化月曆渲染效能，改用 HashMap 預先分組資料"
+        },
+        {
+          "hash": "d4cc2a9",
+          "subject": "refactor: 優化 Firebase 讀取策略並新增手動重整功能"
+        },
+        {
+          "hash": "85143b7",
+          "subject": "feat: 實作 LocalStorage 快取機制 (Stale-While-Revalidate)"
+        }
+      ]
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-01-08",
+      "level": "minor",
+      "title": "食譜編輯",
+      "items": [
+        {
+          "type": "added",
+          "text": "食譜編輯：可以修改既有食譜"
+        },
+        {
+          "type": "improved",
+          "text": "食譜卡片：手機與電腦各有合適的排版"
+        },
+        {
+          "type": "improved",
+          "text": "操作提示：新增、修改與刪除食譜後會顯示結果"
+        }
+      ],
+      "commits": [
+        {
+          "hash": "bf761f3",
+          "subject": "feat(recipes): 實作食譜編輯功能並優化 UI 互動"
+        },
+        {
+          "hash": "1222fdb",
+          "subject": "feat:動態適應移動端以及pc端食譜卡片的ui介面"
+        },
+        {
+          "hash": "183c280",
+          "subject": "feat: 完善食譜功能的權限檢查與使用者提示"
+        },
+        {
+          "hash": "d90b93d",
+          "subject": "feat: 為食譜功能實作 LocalStorage 快取機制"
+        }
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-01-08",
+      "level": "minor",
+      "title": "首頁與 Google 登入",
+      "items": [
+        {
+          "type": "added",
+          "text": "Google 登入：登入後才能新增與修改資料"
         },
         {
           "type": "fixed",
@@ -1045,20 +1213,8 @@
           "subject": "style(ui): 優化導航欄動畫速度與分類篩選器卷軸"
         },
         {
-          "hash": "bf761f3",
-          "subject": "feat(recipes): 實作食譜編輯功能並優化 UI 互動"
-        },
-        {
-          "hash": "f71fa29",
-          "subject": "feat(ui): 優化 DateCard 樣式與美化統計區塊"
-        },
-        {
           "hash": "46b9031",
           "subject": "修正bug"
-        },
-        {
-          "hash": "1222fdb",
-          "subject": "feat:動態適應移動端以及pc端食譜卡片的ui介面"
         },
         {
           "hash": "0a68737",
@@ -1067,34 +1223,6 @@
         {
           "hash": "77ba3e0",
           "subject": "更新readme"
-        },
-        {
-          "hash": "c8384d6",
-          "subject": "feat: 實作視覺化月曆元件並優化首頁佈局"
-        },
-        {
-          "hash": "ebe49af",
-          "subject": "feat: 新增左側「最近行程」快訊卡片並優化佈局"
-        },
-        {
-          "hash": "b0c7f00",
-          "subject": "refactor: 優化月曆渲染效能，改用 HashMap 預先分組資料"
-        },
-        {
-          "hash": "d4cc2a9",
-          "subject": "refactor: 優化 Firebase 讀取策略並新增手動重整功能"
-        },
-        {
-          "hash": "183c280",
-          "subject": "feat: 完善食譜功能的權限檢查與使用者提示"
-        },
-        {
-          "hash": "85143b7",
-          "subject": "feat: 實作 LocalStorage 快取機制 (Stale-While-Revalidate)"
-        },
-        {
-          "hash": "d90b93d",
-          "subject": "feat: 為食譜功能實作 LocalStorage 快取機制"
         }
       ]
     },

@@ -110,7 +110,8 @@ node --test --test-name-pattern="即時更新" tests/sync.test.mjs
 - 產品 commit 一定要寫 scope，同一天同一塊功能才會併成一版；scope 與功能的對照在 `scripts/update-changelog.mjs` 的 `AREAS`，新增功能時補進去。
 - 條列寫成 `- [新增] 重點：說明`，標記有 `[新增]`、`[改善]`、`[修正]`、`[維護]`（不列入日誌），用家人看得懂的話描述畫面上的變化。
 - 歸版或文案要調整時，在 `scripts/changelog-notes.json` 以短 hash 覆寫（`level`、`title`、`items`、`skip`、`merge`、`cardTitle`），不改寫 commit 歷史。產品 commit 若被 amend 或 rebase，要重跑 `npm run changelog`。
-- v0.4.0 以前固定在 `scripts/changelog-history.json`，不重新編號；`until` 之後的 commit 才由腳本歸版。
+- `feat` 一律升小版本（併進同一張卡片時也是），其他類型升修補版本；很小的 `feat` 不想升小版本時，在 notes 設 `"level": "patch"`。
+- v0.34.0（含）以前固定在 `scripts/changelog-history.json`，發布時一律視為已發布；`until` 之後的 commit 才由腳本歸版。
 - `src/data/changelog.json` 只由 `/changelog` 頁匯入，不要在 Navbar 等全站元件引用，否則每頁都會多載整份日誌。
 
 ## Git Commit

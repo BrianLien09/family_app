@@ -6,20 +6,20 @@
  * （src/data/changelog.json，以及版本號跟著同步的 package.json、package-lock.json）
  *
  * 內容分成兩段：
- * - v0.4.0 以前：scripts/changelog-history.json 的固定內容。早期 commit 格式不一，自動歸類出來不好讀，
+ * - v0.34.0（含）以前：scripts/changelog-history.json 的固定內容。早期 commit 格式不一，自動歸類出來不好讀，
  *   所以人工整理過一次；這些版本多半已有 GitHub Release，不會再變動
  * - 之後：每次都從 until 之後的 commit 重新產生，不在舊檔案上累加，
  *   所以重跑幾次結果都一樣，也不會因為漏跑一次而少記
  *
  * 版本歸類規則（Conventional Commits）：
  * - 主要版本 major：標題帶「!」、內文有 BREAKING CHANGE
- * - 小版本 minor：feat 且內文有條列說明（代表是一組完整的新功能）
- * - 修補版本 patch：fix／chore／style／refactor 等，以及只有一行標題的小 feat
+ * - 小版本 minor：feat，不管內文有沒有條列
+ * - 修補版本 patch：fix／style／refactor／perf 等；很小的 feat 不想升小版本時，在 notes 設 level
  *
  * 合併規則（避免一天做同一件事卻冒出一堆小版本）：
  * - 同一天、同一塊功能的 commit 併進同一張卡片，功能依 commit 的 scope 對照 AREAS 判斷
  * - 修補版本找不到同功能的卡片時，併進當天最後一張，不自己開一版
- * - 併入時只升修補號（1.66.0 → 1.66.1），卡片顯示最後的版本號
+ * - 併入時照那筆 commit 自己的等級升號：修正 1.66.0 → 1.66.1，新功能 1.66.0 → 1.67.0，卡片顯示最後的版本號
  * - 主要版本永遠獨立
  *
  * 條列分成三類，頁面上分組顯示。commit 內文的條列可以直接標類型：
@@ -164,7 +164,7 @@ function levelOf(c, note) {
   if (note.level) return note.level;
   const { type, breaking } = parseSubject(c.subject);
   if (breaking || /BREAKING CHANGE/.test(c.body)) return "major";
-  if (type === "feat" && bodyItems(c.body).length > 0) return "minor";
+  if (type === "feat") return "minor";
   return "patch";
 }
 
@@ -246,9 +246,9 @@ export function buildVersions(allCommits, notes, baseVersion) {
     // 沒有條列說明的小改動，用標題當作那一點，合併到同一版時才看得出包含哪些修正
     const items = (raw.length > 0 ? raw : [title]).map((l) => classify(l, type));
 
-    // 併進既有卡片時只升修補號，否則自己開一版
+    // 併進既有卡片時也照自己的等級升號，不然新功能會只加到修補號
     const found = findCard(cards, c, note, level);
-    current = bump(current, found ? "patch" : level);
+    current = bump(current, level);
     const card = found ?? { version: current, date: c.date, areas: new Set(), solo: level === "major" || note.merge === false, parts: [], commits: [] };
     if (!found) cards.push(card);
 

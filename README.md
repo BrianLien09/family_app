@@ -67,7 +67,7 @@
 2. 執行 `npm run changelog`，更新 `src/data/changelog.json` 並同步版本號，再以 `docs(changelog): 更新開發日誌` 提交。
 3. 推送到 `main`。網站部署成功後，會依日誌自動建立 `vX.Y.Z` GitHub Release；一次推送多個版本時合併成一則。
 
-有條列說明的 `feat` 升次版，其餘升修訂版，`!` 或 `BREAKING CHANGE` 升主版；同一天、同一塊功能會併成一版。推送前可用 `npm run release:preview` 預覽發布內容（需登入 GitHub CLI）。v0.4.0 以前的內容固定在 `scripts/changelog-history.json`。
+`feat` 升次版，其餘升修訂版，`!` 或 `BREAKING CHANGE` 升主版；同一天、同一塊功能會併成一版。推送前可用 `npm run release:preview` 預覽發布內容（需登入 GitHub CLI）。v0.34.0（含）以前的內容固定在 `scripts/changelog-history.json`。
 
 ## 技術架構
 

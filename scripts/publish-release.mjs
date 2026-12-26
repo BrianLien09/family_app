@@ -6,6 +6,7 @@
  * 想先看會發布什麼：npm run release:preview（只印出內容，不會真的建立）
  *
  * 發布規則：
+ * - 歷史檔裡的版本都是發版流程建立前的內容，一律當作已發布，不會補建
  * - 只處理比「目前最新 Release」更新的版本，所以重跑不會重複發布，也不會補建舊版本
  * - 卡片併入後續修改時，只列還沒發布過的條列，不重複之前的內容
  * - 一次 push 含多個版本時合併成一個 Release，用最新的版本號，因為它們是同一批上線
@@ -15,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const CHANGELOG = "src/data/changelog.json";
+const HISTORY = "scripts/changelog-history.json";
 
 /** @typedef {{ type: "added" | "improved" | "fixed"; text: string; version?: string }} Item */
 /** @typedef {{ version: string; title: string; items: Item[] }} Version */
@@ -96,6 +98,11 @@ function main() {
   const tags = gh(["api", "--paginate", "repos/{owner}/{repo}/releases", "--jq", ".[].tag_name"])
     .split(/\r?\n/)
     .filter(Boolean);
+  // 歷史版本重新編號後，號碼會比舊 Release 大；不加這個基準，整份歷史會被當成新版本發出去
+  /** @type {{ versions: Version[] }} */
+  const history = JSON.parse(readFileSync(HISTORY, "utf8"));
+  tags.push(`v${history.versions[0].version}`);
+
   const pending = pendingVersions(versions, tags);
   if (pending.length === 0) {
     console.log("沒有新版本需要發布");

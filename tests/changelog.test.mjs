@@ -38,6 +38,15 @@ test('同一天同一塊功能併成一版，不同功能分開', () => {
   assert.equal(releases[0].title, '新增週檢視');
 });
 
+test('只有標題的新功能也算小版本，併進同一張卡片時照樣升小版本', () => {
+  const releases = build([
+    commit('a1', 'feat(ui): 新增深色模式'),
+    commit('b2', 'feat(ui): 新增字級設定', '- [新增] 字級：可放大文字'),
+  ]);
+  assert.deepEqual(versionsOf(releases), ['0.6.0']);
+  assert.equal(releases[0].level, 'minor');
+});
+
 test('內部維護不會產生新版本，條列裡的維護項目也不列出', () => {
   const releases = build([
     commit('a1', 'docs(changelog): 更新開發日誌', '- 重點：說明'),
@@ -62,6 +71,8 @@ test('固定的歷史檔版本不重複，且由新到舊排列', () => {
   const sorted = [...versions].sort((a, b) => compareVersions(b.version, a.version));
   assert.deepEqual(versionsOf(versions), versionsOf(sorted));
   assert.equal(new Set(versionsOf(versions)).size, versions.length);
+  // 小版本的修補號一定是 0，修補版本一定不是，避免等級和號碼又對不上
+  assert.ok(versions.every(({ level, version }) => level === 'major' || (level === 'minor') === version.endsWith('.0')));
   assert.ok(versions.every(({ items, commits }) => items.length > 0 && commits.length > 0));
 });
 
